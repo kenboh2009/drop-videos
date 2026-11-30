@@ -787,14 +787,21 @@
       </div>`);
   }
 
+  function evFold(id, title, pick) {
+    const items = evergreen.filter(pick);
+    return fold(id, items[0].thumb || fallbackThumb, title, items.length + "件", items,
+      `<div class="card-list" style="padding:8px">${items.map(card).join("")}</div>`);
+  }
+
   function render() {
     document.getElementById("app").innerHTML = `
       <section>${practiceBlock()}</section>
       <section>${mvpBlock()}</section>
-      <section>${fold("fold-ever", fallbackThumb, "常設コレクション", evergreen.length + "件", evergreen,
-        `<div class="card-list" style="padding:8px">${evergreen.map(card).join("")}</div>`)}</section>
-      <section>${fold("fold-events", fallbackThumb, "大会・試合記録", events.length + "件", events,
+      <section>${fold("fold-events", fallbackThumb, "公式試合", events.length + "件", events,
         `<div id="events-body" style="padding:8px">${eventsInner()}</div>`)}</section>
+      <section>${evFold("fold-fine", "公式試合ファインプレー集", (i) => i.title.includes("ファインプレー集"))}</section>
+      <section>${evFold("fold-dojo", "道場破り練習", (i) => i.title.includes("道場破り"))}</section>
+      <section>${evFold("fold-ever", "常設コレクション", (i) => !i.title.includes("ファインプレー集") && !i.title.includes("道場破り"))}</section>
     `;
   }
 
