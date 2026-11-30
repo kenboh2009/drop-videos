@@ -337,6 +337,20 @@
     align-items: center;
     gap: 10px;
   }
+  a.fold-link {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  a.fold-link:hover { background: var(--surface-2); }
+  a.fold-link .caret svg { width: 18px; height: 18px; color: var(--accent); }
   details.practice > summary::-webkit-details-marker { display: none; }
   details.practice > summary:hover { background: var(--surface-2); }
 
@@ -358,7 +372,7 @@
     .practice-hint { display: none; }
     .practice-title { min-width: 0; }
     .practice-count { white-space: nowrap; }
-    details.practice > summary { flex-wrap: nowrap; gap: 8px; }
+    details.practice > summary, a.fold-link { flex-wrap: nowrap; gap: 8px; }
   }
 
   /* 開閉の矢印 */
@@ -790,6 +804,17 @@
 
   function evFold(id, title, pick) {
     const items = evergreen.filter(pick);
+    // 中身が1件で YouTube だけの節は、開かずにそのままリンクにする。増えたら自動で開く形に戻る。
+    if (items.length === 1 && items[0].video && !items[0].photo) {
+      return `
+        <a class="practice fold-link" href="${items[0].video}" target="_blank" rel="noopener">
+          <img class="thumb" src="${items[0].thumb || fallbackThumb}" alt="" loading="lazy">
+          <span class="practice-title">${title}</span>
+          ${hasNew(items) ? `<span class="new-badge">NEW!</span>` : ""}
+          <span class="practice-hint">YouTubeへ</span>
+          <span class="caret">${iconVideo}</span>
+        </a>`;
+    }
     return fold(id, items[0].thumb || fallbackThumb, title, items.length + "件", items,
       `<div class="card-list" style="padding:8px">${items.map(card).join("")}</div>`);
   }
