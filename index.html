@@ -1201,6 +1201,30 @@
     recent.forEach(x => box.appendChild(pair(x)));
   })();
 
+
+  // 送った内容に合わせて、会話らしく返す(けん 12/1「自然な会話にしてください」)。
+  // 「次の試合」はその場で答える。それ以外は受け取りの返事。
+  function kenpiReply(name, text) {
+    const who = name ? name + "、" : "";
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    if (/次の(試合|大会)|試合.*(いつ|知りたい)|大会.*(いつ|知りたい)/.test(text) && typeof upcomingLeft === "function") {
+      const n = upcomingLeft()[0];
+      if (n) {
+        const md = n.date ? Number(n.date.slice(5, 7)) + "/" + Number(n.date.slice(8)) : n.when;
+        return who + "次は " + md + " の「" + n.title + "」だよ！" + (n.status ? "(" + n.status + ")" : "") + " 上の「これからの大会」に一覧があるよ。";
+      }
+    }
+    if (/プレー|アタック|レシーブ|サーブ|トス|ブロック|スロー|動画/.test(text) && /見たい|見せて|ほしい/.test(text))
+      return pick([who + "いいね！ イケてる場面、探してくるからまっててね！", who + "了解！ いいプレー集めてくるね。ちょっとまっててね！"]);
+    if (/目標/.test(text))
+      return who + "いいね、目標づくり！ 最近のプレーを見て考えてくるから、まっててね！";
+    if (/MVP/.test(text))
+      return who + "おっ、MVP予想！ 誰だと思う？ 予想も書いてくれたら、月末の発表で答え合わせしよう！";
+    if (/[?？]|知りたい|教えて|いつ|どこ|なに|何|どう|予想/.test(text))
+      return who + pick(["受け取ったよ！ 調べるからまっててね！", "なるほど、気になるね！ 調べてくるからまっててね！"]);
+    return who + pick(["受け取ったよ！ 対応するからまっててね！", "了解！ やっておくから、まっててね！"]);
+  }
+
   (function () {
     const form = document.getElementById("tkForm");
     const input = document.getElementById("tkText");
@@ -1250,9 +1274,7 @@
       input.value = "";
       try {
         const r = await sendToKenpi(name, text);
-        // 質問っぽい(知りたい・教えて・？ など)なら「調べる」、それ以外(頼みごと)は「対応する」(けん 12/1)
-        const isQ = /[?？]|知りたい|教えて|いつ|どこ|なに|何|どう|予想/.test(text);
-        say("kp", isQ ? "受け取ったよ！調べるからまっててね！" : "受け取ったよ！対応するからまっててね！",
+        say("kp", kenpiReply(name, text),
             r === "draft" ? "(下書きなので送られません)" : "");
       } catch (e) {
         say("kp", "うまく送れなかった… もう一度おねがい");
