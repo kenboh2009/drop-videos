@@ -356,8 +356,9 @@
   details.practice:not([open]) .caret { margin-left: 8px; }
   @media (max-width: 480px) {
     .practice-hint { display: none; }
-    .practice-title, .practice-count { white-space: nowrap; }
-    details.practice > summary { flex-wrap: wrap; row-gap: 4px; }
+    .practice-title { min-width: 0; }
+    .practice-count { white-space: nowrap; }
+    details.practice > summary { flex-wrap: nowrap; gap: 8px; }
   }
 
   /* 開閉の矢印 */
