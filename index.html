@@ -596,10 +596,12 @@
       ] }
   ];
 
+  // latestVideo: 再生リストの一番新しい動画のID(見出しのサムネに使う。ブラウザからYouTubeの一覧は取れないので手で書く。
+  //   再生リストに動画を足したら、先頭の動画のIDに書き換える。無ければ thumb の絵)
   const evergreen = [
-    { title: "Drop公式試合ファインプレー集", video: "https://www.youtube.com/playlist?list=PLG93nQ7O-WOo", thumb: "thumbs/ev-01.jpg", addedAt: "2026-11-26" },
+    { title: "Drop公式試合ファインプレー集", video: "https://www.youtube.com/playlist?list=PLG93nQ7O-WOo", thumb: "thumbs/ev-01.jpg", latestVideo: "EVUJfiRu6BE", addedAt: "2026-11-26" },
     { title: "Drop!合宿", video: "https://www.youtube.com/playlist?list=PLJ7pCa6M_-j8", photo: "https://photos.app.goo.gl/mkm8Eg88DwBsZaMs7", thumb: "thumbs/ev-02.jpg" },
-    { title: "Drop道場破り練習", video: "https://www.youtube.com/playlist?list=PLONmkauZUHfs", thumb: "thumbs/ev-03.jpg", addedAt: "2026-11-26" },
+    { title: "Drop道場破り練習", video: "https://www.youtube.com/playlist?list=PLONmkauZUHfs", thumb: "thumbs/ev-03.jpg", latestVideo: "czmpH0lOpyQ", addedAt: "2026-11-26" },
     { title: "Dropのれきし", photo: "https://photos.app.goo.gl/25v6etQ6R7iLJDyF9" }
   ];
 
@@ -805,20 +807,24 @@
       </div>`);
   }
 
+  function ytThumb(i) {
+    return i.latestVideo ? `https://i.ytimg.com/vi/${i.latestVideo}/mqdefault.jpg` : (i.thumb || fallbackThumb);
+  }
+
   function evFold(id, title, pick) {
     const items = evergreen.filter(pick);
     // 中身が1件で YouTube だけの節は、開かずにそのままリンクにする。増えたら自動で開く形に戻る。
     if (items.length === 1 && items[0].video && !items[0].photo) {
       return `
         <a class="practice fold-link" href="${items[0].video}" target="_blank" rel="noopener">
-          <img class="thumb" src="${items[0].thumb || fallbackThumb}" alt="" loading="lazy">
+          <img class="thumb" src="${ytThumb(items[0])}" alt="" loading="lazy">
           <span class="practice-title">${title}</span>
           ${hasNew(items) ? `<span class="new-badge">NEW!</span>` : ""}
           <span class="practice-hint">YouTubeへ</span>
           <span class="caret">${iconVideo}</span>
         </a>`;
     }
-    return fold(id, items[0].thumb || fallbackThumb, title, items.length + "件", items,
+    return fold(id, ytThumb(items[0]), title, items.length + "件", items,
       `<div class="card-list" style="padding:8px">${items.map(card).join("")}</div>`);
   }
 
