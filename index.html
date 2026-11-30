@@ -1228,6 +1228,10 @@
   function kenpiReply(name, text) {
     const who = name ? name + "、" : "";
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    // 書き間違いっぽい(短すぎる・同じ字の連打・意味のない英字)ときは、責めずに聞く(けん 12/1)
+    const body = text.replace(/^[^:：]{2,20}[:：]s*/, "").trim();
+    if (text.trim().length <= 2 || /^(.){2,}$/.test(text.trim()) || /^[a-zA-Z]{1,8}$/.test(text.trim()))
+      return who + "書き間違えかな？そうなら消すから遠慮なく言ってね。";
     if (/次の(試合|大会)|試合.*(いつ|知りたい)|大会.*(いつ|知りたい)/.test(text) && typeof upcomingLeft === "function") {
       const n = upcomingLeft()[0];
       if (n) {
