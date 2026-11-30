@@ -985,10 +985,11 @@
     return i.latestVideo ? `https://i.ytimg.com/vi/${i.latestVideo}/mqdefault.jpg` : (i.thumb || fallbackThumb);
   }
 
-  function evFold(id, title, pick) {
+  // extra: 節の中の先頭に足す HTML(常設コレクションの中の「これからの大会」など。けん 12/1)
+  function evFold(id, title, pick, extra = "") {
     const items = evergreen.filter(pick);
     // 中身が1件で YouTube だけの節は、開かずにそのままリンクにする。増えたら自動で開く形に戻る。
-    if (items.length === 1 && items[0].video && !items[0].photo) {
+    if (!extra && items.length === 1 && items[0].video && !items[0].photo) {
       return `
         <a class="practice fold-link" href="${items[0].video}" target="_blank" rel="noopener">
           <img class="thumb" src="${ytThumb(items[0])}" alt="" loading="lazy">
@@ -998,8 +999,8 @@
           <span class="caret">${iconVideo}</span>
         </a>`;
     }
-    return fold(id, ytThumb(items[0]), title, items.length + "件", items,
-      `<div class="card-list" style="padding:8px">${items.map(card).join("")}</div>`);
+    return fold(id, ytThumb(items[0]), title, (items.length + (extra ? 1 : 0)) + "件", items,
+      `<div class="card-list" style="padding:8px">${extra}${items.map(card).join("")}</div>`);
   }
 
   // これからの大会(日付順)。date が分かれば "YYYY-MM-DD"、未定なら null。when は表示文。
@@ -1045,20 +1046,19 @@
         <span class="up-title">${u.title}</span>
         ${u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${u.status}</span>` : ""}
       </div>`).join("");
-    return `<section>${fold("fold-upcoming", fallbackThumb, "これからの大会", "次: " + md + " " + n.title.replace(/(ソフバ|ソフトバレーボール)?大会$/, ""), [],
-      `<div style="padding:8px">${rows}</div>`)}</section>`;
+    return `${fold("fold-upcoming", fallbackThumb, "これからの大会", "次: " + md + " " + n.title.replace(/(ソフバ|ソフトバレーボール)?大会$/, ""), [],
+      `<div style="padding:8px">${rows}</div>`)}`;
   }
 
   function render() {
     document.getElementById("app").innerHTML = `
       <section>${practiceBlock()}</section>
       <section>${mvpBlock()}</section>
-      ${upcomingBlock()}
       <section>${fold("fold-events", [...events].sort((a, b) => b.date.localeCompare(a.date))[0].thumb || fallbackThumb, "公式試合", events.length + "件", events,
         `<div id="events-body" style="padding:8px">${eventsInner()}</div>`)}</section>
       <section>${evFold("fold-fine", "公式試合ファインプレー集", (i) => i.title.includes("ファインプレー集"))}</section>
       <section>${evFold("fold-dojo", "道場破り練習", (i) => i.title.includes("道場破り"))}</section>
-      <section>${evFold("fold-ever", "常設コレクション", (i) => !i.title.includes("ファインプレー集") && !i.title.includes("道場破り"))}</section>
+      <section>${evFold("fold-ever", "常設コレクション", (i) => !i.title.includes("ファインプレー集") && !i.title.includes("道場破り"), upcomingBlock())}</section>
     `;
   }
 
