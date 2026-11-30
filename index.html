@@ -689,19 +689,32 @@
     `;
   }
 
-  function practiceBlock() {
+  // 全部の節を「押すと開く」にそろえる(2026-11-30 けん)。閉じていても、中身の数と
+  // 新しい物があること(NEW!)が見出しで分かるようにする。
+  function hasNew(items) {
+    const 今日0時 = new Date(); 今日0時.setHours(0, 0, 0, 0);
+    return items.some((i) => i.addedAt && Math.floor((今日0時 - new Date(i.addedAt + "T00:00:00")) / 86400000) < 7);
+  }
+  function fold(id, thumbSrc, title, countText, items, inner) {
     return `
-      <details class="practice">
+      <details class="practice" id="${id}">
         <summary>
-          <img class="thumb" src="thumbs/ev-00.jpg" alt="" loading="lazy">
-          <span class="practice-title">Drop!練習</span>
-          <span class="practice-count">${practiceDays.length}回ぶん</span>
+          <img class="thumb" src="${thumbSrc}" alt="" loading="lazy">
+          <span class="practice-title">${title}</span>
+          <span class="practice-count">${countText}</span>
+          ${hasNew(items) ? `<span class="new-badge">NEW!</span>` : ""}
           <!-- 「>」だけでは押せることが伝わらなかったので、言葉でも書く(2026-08-19) -->
           <span class="practice-hint">押すと一覧が開きます</span>
           <span class="caret">${iconCaret}</span>
         </summary>
-        <div class="day-list">${practiceDays.map(day).join("")}</div>
-      </details>
+        ${inner}
+      </details>`;
+  }
+
+  function practiceBlock() {
+    return `
+      ${fold("fold-practice", "thumbs/ev-00.jpg", "Drop!練習", practiceDays.length + "回ぶん", practiceDays,
+        `<div class="day-list">${practiceDays.map(day).join("")}</div>`)}
       <p class="empty" style="padding:10px 4px 0; font-size:13px">
         再生リストをまとめて開く場合は
         <a href="${practicePlaylist}" target="_blank" rel="noopener">こちら</a>。
@@ -764,41 +777,22 @@
   }
 
   function mvpBlock() {
-    return `
-      <details class="practice">
-        <summary>
-          <img class="thumb" src="${fallbackThumb}" alt="" loading="lazy">
-          <span class="practice-title">MVP</span>
-          <span class="new-badge">NEW!</span>
-          <span class="practice-hint">押すと一覧が開きます</span>
-          <span class="caret">${iconCaret}</span>
-        </summary>
-        <div class="day-list" style="padding:8px">
-          <div class="card-list">${mvpMonthly.map(mvpCard).join("")}</div>
-          <div class="card-list" style="margin-top:6px">${mvpAnnual.map(mvpCard).join("")}</div>
-        </div>
-      </details>
-    `;
+    const all = [...mvpMonthly, ...mvpAnnual];
+    return fold("fold-mvp", fallbackThumb, "MVP", "月間・年間", all,
+      `<div class="day-list" style="padding:8px">
+        <div class="card-list">${mvpMonthly.map(mvpCard).join("")}</div>
+        <div class="card-list" style="margin-top:6px">${mvpAnnual.map(mvpCard).join("")}</div>
+      </div>`);
   }
 
   function render() {
     document.getElementById("app").innerHTML = `
-      <section>
-        <h2 class="group-title">練習</h2>
-        ${practiceBlock()}
-      </section>
-      <section>
-        <h2 class="group-title">MVP</h2>
-        ${mvpBlock()}
-      </section>
-      <section>
-        <h2 class="group-title">常設コレクション</h2>
-        <div class="card-list">${evergreen.map(card).join("")}</div>
-      </section>
-      <section>
-        <h2 class="group-title">大会・試合記録</h2>
-        <div id="events-body">${eventsInner()}</div>
-      </section>
+      <section>${practiceBlock()}</section>
+      <section>${mvpBlock()}</section>
+      <section>${fold("fold-ever", fallbackThumb, "常設コレクション", evergreen.length + "件", evergreen,
+        `<div class="card-list" style="padding:8px">${evergreen.map(card).join("")}</div>`)}</section>
+      <section>${fold("fold-events", fallbackThumb, "大会・試合記録", events.length + "件", events,
+        `<div id="events-body" style="padding:8px">${eventsInner()}</div>`)}</section>
     `;
   }
 
