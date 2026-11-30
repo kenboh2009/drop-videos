@@ -610,6 +610,16 @@
     border-bottom-left-radius: 4px;
   }
   .tk-msg .tk-note { display: block; font-size: 12px; color: var(--ink-muted); }
+  /* けんぴーの答え */
+  .tk-ans { margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .tk-ans:empty { display: none; }
+  .tk-ans .tk-msg { white-space: normal; }
+  .tk-ans .tk-who { display: block; font-size: 11px; opacity: .8; }
+  .tk-ans .tk-msg.kp a { color: var(--accent); font-weight: 700; margin-right: 10px; white-space: nowrap; }
+  .tk-ans .tk-links { display: block; margin-top: 2px; }
+  .tk-more { display: flex; flex-direction: column; gap: 6px; }
+  .tk-more > summary { align-self: center; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
+  .tk-more[open] > summary { margin-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -643,6 +653,7 @@
   </div>
   <label class="tk-name">名前(なくてもOK)<input id="tkName" type="text" autocomplete="nickname"></label>
   <div class="tk-log" id="tkLog" aria-live="polite"></div>
+  <div class="tk-ans" id="tkAns" aria-label="けんぴーの答え"></div>
 </section>
 
 
@@ -1084,6 +1095,60 @@
     await fetch(KENPI_FORM_URL, { method: "POST", mode: "no-cors", body });
     return "sent";
   }
+
+  // けんぴーの答え: 新しい順に上へ足す。1件 = { at:"YYYY-MM-DD", name:"送った人(空ならだれか)", q:"質問", a:"答え(1〜2文)", links:[{label:"…", url:"…"}] }
+  // 最初から見えるのは新しい3件、それより古いものは「もっと見る」に入る。テストの送信は載せない。
+  const kenpiAnswers = [
+    { at: "2026-12-01", name: "けん", q: "自分のプレーが見たい",
+      a: "11/28 の けん の場面だよ。押すとその時刻から見られるよ",
+      links: [
+        { label: "18:22 フェイントで得点", url: "https://youtu.be/8HIAekee270?t=1099" },
+        { label: "18:56 倒れ込んでレシーブ", url: "https://youtu.be/8HIAekee270?t=1133" }
+      ] }
+  ];
+
+  (function () {
+    const box = document.getElementById("tkAns");
+    if (!box || !kenpiAnswers.length) return;
+    const md = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Number(m[2]) + "/" + Number(m[3]) : (s || ""); };
+    function pair(x) {
+      const f = document.createDocumentFragment();
+      const q = document.createElement("div");
+      q.className = "tk-msg me";
+      const w = document.createElement("span");
+      w.className = "tk-who";
+      w.textContent = md(x.at) + " " + ((x.name || "").trim() || "だれか");
+      q.appendChild(w);
+      q.appendChild(document.createTextNode(x.q || ""));
+      const a = document.createElement("div");
+      a.className = "tk-msg kp";
+      a.appendChild(document.createTextNode(x.a || ""));
+      if (x.links && x.links.length) {
+        const ls = document.createElement("span");
+        ls.className = "tk-links";
+        for (const l of x.links) {
+          const el = document.createElement("a");
+          el.href = l.url; el.target = "_blank"; el.rel = "noopener";
+          el.textContent = l.label;
+          ls.appendChild(el);
+        }
+        a.appendChild(ls);
+      }
+      f.appendChild(q); f.appendChild(a);
+      return f;
+    }
+    kenpiAnswers.slice(0, 3).forEach(x => box.appendChild(pair(x)));
+    const old = kenpiAnswers.slice(3);
+    if (old.length) {
+      const d = document.createElement("details");
+      d.className = "tk-more";
+      const s = document.createElement("summary");
+      s.textContent = "もっと見る(" + old.length + ")";
+      d.appendChild(s);
+      old.forEach(x => d.appendChild(pair(x)));
+      box.appendChild(d);
+    }
+  })();
 
   (function () {
     const form = document.getElementById("tkForm");
