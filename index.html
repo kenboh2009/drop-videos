@@ -483,6 +483,133 @@
   @media (max-width: 480px) {
     .filter-count { margin-left: 0; width: 100%; }
   }
+  /* ===== けんぴーに聞いてみる(下書き) ===== */
+  .tk {
+    max-width: 760px;
+    margin: 4px auto 14px;
+    padding: 0 16px;
+  }
+  .tk-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .tk-face {
+    flex: 0 0 34px;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    display: grid; place-items: center;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .tk-bubble {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px 18px 18px 4px;
+    padding: 8px 8px 8px 12px;
+  }
+  .tk-call {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin: 0 0 4px;
+  }
+  .tk-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .tk-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 8px 12px;
+  }
+  .tk-input::placeholder { color: var(--ink-muted); opacity: 1; font-size: 14px; }
+  .tk-input:focus { outline: none; border-color: var(--accent); }
+  .tk-send {
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent-contrast);
+    background: var(--accent);
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  .tk-send:disabled { opacity: .5; cursor: default; }
+  .tk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 0 42px;
+  }
+  .tk-chip {
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .tk-chip:hover { border-color: var(--accent); }
+  .tk-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 0 42px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .tk-name input {
+    font: inherit;
+    font-size: 16px;
+    width: 9em;
+    max-width: 50%;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 2px 4px;
+  }
+  .tk-name input:focus { outline: none; border-bottom-color: var(--accent); }
+  .tk-log { margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .tk-log:empty { display: none; }
+  .tk-msg {
+    max-width: 85%;
+    padding: 7px 12px;
+    font-size: 14px;
+    border-radius: 16px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .tk-msg.me {
+    align-self: flex-end;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-bottom-right-radius: 4px;
+  }
+  .tk-msg.kp {
+    align-self: flex-start;
+    margin-left: 42px;
+    background: var(--surface-2);
+    color: var(--ink);
+    border-bottom-left-radius: 4px;
+  }
+  .tk-msg .tk-note { display: block; font-size: 12px; color: var(--ink-muted); }
 </style>
 </head>
 <body>
@@ -494,6 +621,30 @@
   </h1>
   <div class="team-sub">ソフトバレーチーム 動画・写真リンク集</div>
 </header>
+
+<!-- ===== けんぴーに聞いてみる(下書き) ===== -->
+<section class="tk" aria-label="けんぴーに聞いてみる">
+  <div class="tk-row">
+    <div class="tk-face" aria-hidden="true">🤖</div>
+    <div class="tk-bubble">
+      <p class="tk-call">けんぴーに聞いてみる・頼んでみる</p>
+      <form class="tk-form" id="tkForm" autocomplete="off">
+        <input class="tk-input" id="tkText" type="text" enterkeyhint="send"
+               placeholder="例: 最近のおれのイケてるアタックをスローで見たい" aria-label="けんぴーへのメッセージ">
+        <button class="tk-send" id="tkSend" type="submit">送る</button>
+      </form>
+    </div>
+  </div>
+  <div class="tk-chips" id="tkChips">
+    <button type="button" class="tk-chip">自分のプレーが見たい</button>
+    <button type="button" class="tk-chip">次の目標を設定したい</button>
+    <button type="button" class="tk-chip">月間MVPを予想したい</button>
+    <button type="button" class="tk-chip">次の試合を知りたい</button>
+  </div>
+  <label class="tk-name">名前(なくてもOK)<input id="tkName" type="text" autocomplete="nickname"></label>
+  <div class="tk-log" id="tkLog" aria-live="polite"></div>
+</section>
+
 
 <div class="wrap">
   <main id="app"></main>
@@ -916,6 +1067,85 @@
 
   // 内容を更新したらこの日付も書き換える
 </script>
+
+<script>
+  // ===== けんぴーに聞いてみる(下書き) =====
+  // 受け取り先(Google フォーム)を作ったらここを埋める。空のあいだは送らない。
+  const KENPI_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfuYHikCNkUOE28dYwLziKU_HR48SzhCIaGuvhrcXY9ran78g/formResponse";      // 例: "https://docs.google.com/forms/d/e/XXXX/formResponse"
+  const KENPI_ENTRY_NAME = "entry.1100826835";    // 例: "entry.1234567890"
+  const KENPI_ENTRY_TEXT = "entry.1524749485";    // 例: "entry.0987654321"
+
+  // 送れたら "sent"、下書き(未設定)なら "draft" を返す。失敗は例外。
+  async function sendToKenpi(name, text) {
+    if (!KENPI_FORM_URL || !KENPI_ENTRY_TEXT) return "draft";
+    const body = new URLSearchParams();
+    if (KENPI_ENTRY_NAME) body.append(KENPI_ENTRY_NAME, name || "");
+    body.append(KENPI_ENTRY_TEXT, text);
+    await fetch(KENPI_FORM_URL, { method: "POST", mode: "no-cors", body });
+    return "sent";
+  }
+
+  (function () {
+    const form = document.getElementById("tkForm");
+    const input = document.getElementById("tkText");
+    const btn = document.getElementById("tkSend");
+    const nameEl = document.getElementById("tkName");
+    const log = document.getElementById("tkLog");
+    const chips = document.getElementById("tkChips");
+    const NAME_KEY = "drop-kenpi-name";
+    const chipHeads = Array.from(chips.querySelectorAll(".tk-chip")).map(c => c.textContent.trim() + ": ");
+
+    try { nameEl.value = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
+    nameEl.addEventListener("change", () => {
+      try { localStorage.setItem(NAME_KEY, nameEl.value.trim()); } catch (e) {}
+    });
+
+    chips.addEventListener("click", (ev) => {
+      const chip = ev.target.closest(".tk-chip");
+      if (!chip) return;
+      let rest = input.value;
+      for (const h of chipHeads) { if (rest.startsWith(h)) { rest = rest.slice(h.length); break; } }
+      input.value = chip.textContent.trim() + ": " + rest;
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    });
+
+    function say(cls, text, note) {
+      const d = document.createElement("div");
+      d.className = "tk-msg " + cls;
+      d.textContent = text;
+      if (note) {
+        const s = document.createElement("span");
+        s.className = "tk-note";
+        s.textContent = note;
+        d.appendChild(s);
+      }
+      log.appendChild(d);
+    }
+
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      const name = nameEl.value.trim();
+      try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
+      btn.disabled = true;
+      say("me", text);
+      input.value = "";
+      try {
+        const r = await sendToKenpi(name, text);
+        say("kp", "とどいたよ! けんぴーが読んで答えるね",
+            r === "draft" ? "(下書きなので送られません)" : "");
+      } catch (e) {
+        say("kp", "うまく送れなかった… もう一度おねがい");
+        input.value = text;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  })();
+</script>
+
 
 </body>
 </html>
