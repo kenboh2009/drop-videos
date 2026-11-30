@@ -613,7 +613,13 @@
   }
   .tk-msg .tk-note { display: block; font-size: 12px; color: var(--ink-muted); }
   /* けんぴーの答え */
-  .tk-ans { margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .tk-ans-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px 12px; margin: 0 0 22px; }
+  .tk-ans-box[hidden] { display: none; }
+  .tk-ans-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+  .tk-ans-title span { font-weight: 400; margin-left: 4px; }
+  .tk-ans-box .tk-msg.kp { background: var(--surface); border: 1px solid var(--line); margin-left: 0; }
+  .tk-write-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+  .tk-ans { margin: 0; display: flex; flex-direction: column; gap: 6px; }
   .tk-ans:empty { display: none; }
   .tk-ans .tk-msg { white-space: normal; }
   .tk-ans .tk-who { display: block; font-size: 11px; opacity: .8; }
@@ -651,6 +657,12 @@
 <!-- ===== けんぴーに聞いてみる(下書き) ===== -->
 <section class="tk" aria-label="けんぴーに聞いてみる">
   <h2 class="group-title tk-head">けんぴーへの質問・お願い</h2>
+  <!-- 答え(読むところ)と入力(書くところ)を分ける: 答えは色つきの箱で上、入力は下(けん 12/1) -->
+  <div class="tk-ans-box" id="tkAnsBox" hidden>
+    <p class="tk-ans-title">💬 みんなの質問と けんぴーの答え<span>(2週間ぶん)</span></p>
+    <div class="tk-ans" id="tkAns" aria-label="けんぴーの答え"></div>
+  </div>
+  <p class="tk-write-title">✏️ ここに書いて送ってね</p>
   <div class="tk-row">
     <div class="tk-face" aria-hidden="true">🤖</div>
     <div class="tk-bubble">
@@ -670,7 +682,6 @@
   </div>
   <label class="tk-name">名前(なくてもOK)<input id="tkName" type="text" autocomplete="nickname"></label>
   <div class="tk-log" id="tkLog" aria-live="polite"></div>
-  <div class="tk-ans" id="tkAns" aria-label="けんぴーの答え"></div>
 </section>
 
 <footer>随時更新 · このページのURLをチームで共有してご利用ください
@@ -1180,6 +1191,7 @@
     const recent = kenpiAnswers.filter((x) => { const d = Math.floor((今日0時 - new Date(x.at + "T00:00:00")) / 86400000); return d >= 0 && d < 14; })
       .sort((p, q) => q.at.localeCompare(p.at));
     if (!recent.length) return;
+    const wrap = document.getElementById("tkAnsBox"); if (wrap) wrap.hidden = false;
     const md = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Number(m[2]) + "/" + Number(m[3]) : (s || ""); };
     function pair(x) {
       const f = document.createDocumentFragment();
