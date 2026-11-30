@@ -735,7 +735,7 @@
   //   年間: { month: "2027", title: "年間MVP", name: "○○", rank: "進化の伸びが全メンバー中 1位", video: "https://youtu.be/XXXX", addedAt: "YYYY-MM-DD" }
   // name が無い行は「予約枠」(pending の文を出す)。点数は載せない。video は無ければ省略可。
   const mvpMonthly = [
-    { month: "2026/12", title: "月間MVP(お試し)", pending: "選考中 / 12月末に発表", addedAt: "2026-11-30" }
+    { month: "2026/12", title: "月間MVP", pending: "選考中 / 12月末に発表", addedAt: "2026-11-30" }
   ];
   const mvpAnnual = [
     { month: "2027", title: "年間MVP", pending: "2027年末に発表", addedAt: "2026-11-30" }
@@ -763,6 +763,24 @@
     `;
   }
 
+  function mvpBlock() {
+    return `
+      <details class="practice">
+        <summary>
+          <img class="thumb" src="${fallbackThumb}" alt="" loading="lazy">
+          <span class="practice-title">MVP</span>
+          <span class="new-badge">NEW!</span>
+          <span class="practice-hint">押すと一覧が開きます</span>
+          <span class="caret">${iconCaret}</span>
+        </summary>
+        <div class="day-list" style="padding:8px">
+          <div class="card-list">${mvpMonthly.map(mvpCard).join("")}</div>
+          <div class="card-list" style="margin-top:6px">${mvpAnnual.map(mvpCard).join("")}</div>
+        </div>
+      </details>
+    `;
+  }
+
   function render() {
     document.getElementById("app").innerHTML = `
       <section>
@@ -770,13 +788,12 @@
         ${practiceBlock()}
       </section>
       <section>
-        <h2 class="group-title">常設コレクション</h2>
-        <div class="card-list">${evergreen.map(card).join("")}</div>
+        <h2 class="group-title">MVP</h2>
+        ${mvpBlock()}
       </section>
       <section>
-        <h2 class="group-title">MVP</h2>
-        <div class="card-list">${mvpMonthly.map(mvpCard).join("")}</div>
-        <div class="card-list" style="margin-top:6px">${mvpAnnual.map(mvpCard).join("")}</div>
+        <h2 class="group-title">常設コレクション</h2>
+        <div class="card-list">${evergreen.map(card).join("")}</div>
       </section>
       <section>
         <h2 class="group-title">大会・試合記録</h2>
