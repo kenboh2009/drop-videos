@@ -486,9 +486,11 @@
   /* ===== けんぴーに聞いてみる(下書き) ===== */
   .tk {
     max-width: 760px;
-    margin: 4px auto 14px;
-    padding: 0 16px;
+    margin: 40px auto 14px;
+    padding: 0 20px;
   }
+  /* 上の節(常設コレクションなど)と混ざらないよう、見出しと線で区切る(けん 12/1) */
+  .tk-head { margin: 0 0 12px; }
   .tk-row {
     display: flex;
     align-items: flex-end;
@@ -648,6 +650,7 @@
 
 <!-- ===== けんぴーに聞いてみる(下書き) ===== -->
 <section class="tk" aria-label="けんぴーに聞いてみる">
+  <h2 class="group-title tk-head">けんぴーへの質問・お願い</h2>
   <div class="tk-row">
     <div class="tk-face" aria-hidden="true">🤖</div>
     <div class="tk-bubble">
