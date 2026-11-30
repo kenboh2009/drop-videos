@@ -639,6 +639,13 @@
   <div class="team-sub">ソフトバレーチーム 動画・写真リンク集</div>
 </header>
 
+
+
+
+<div class="wrap">
+  <main id="app"></main>
+</div>
+
 <!-- ===== けんぴーに聞いてみる(下書き) ===== -->
 <section class="tk" aria-label="けんぴーに聞いてみる">
   <div class="tk-row">
@@ -662,11 +669,6 @@
   <div class="tk-log" id="tkLog" aria-live="polite"></div>
   <div class="tk-ans" id="tkAns" aria-label="けんぴーの答え"></div>
 </section>
-
-
-<div class="wrap">
-  <main id="app"></main>
-</div>
 
 <footer>随時更新 · このページのURLをチームで共有してご利用ください
   <!-- 管理画面はけんぴーHPの中だけで動いている。他の人が押しても何も表示されない。
@@ -1151,7 +1153,7 @@
   }
 
   // けんぴーの答え: 新しい順に上へ足す。1件 = { at:"YYYY-MM-DD", name:"送った人(空ならだれか)", q:"質問", a:"答え(1〜2文)", links:[{label:"…", url:"…"}] }
-  // 最初から見えるのは新しい3件、それより古いものは「もっと見る」に入る。テストの送信は載せない。
+  // at の日付が今日を含めて14日以内の答えだけ、全部最初から新しい順に見える。14日より前のものは出ない(消さなくてよい)。テストの送信は載せない。
   const kenpiAnswers = [
     { at: "2026-12-01", name: "けん", q: "自分のプレーが見たい",
       a: "11/28 の けん の場面だよ。押すとその時刻から見られるよ",
@@ -1163,7 +1165,11 @@
 
   (function () {
     const box = document.getElementById("tkAns");
-    if (!box || !kenpiAnswers.length) return;
+    if (!box) return;
+    const 今日0時 = new Date(); 今日0時.setHours(0, 0, 0, 0);
+    const recent = kenpiAnswers.filter((x) => { const d = Math.floor((今日0時 - new Date(x.at + "T00:00:00")) / 86400000); return d >= 0 && d < 14; })
+      .sort((p, q) => q.at.localeCompare(p.at));
+    if (!recent.length) return;
     const md = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Number(m[2]) + "/" + Number(m[3]) : (s || ""); };
     function pair(x) {
       const f = document.createDocumentFragment();
@@ -1191,17 +1197,7 @@
       f.appendChild(q); f.appendChild(a);
       return f;
     }
-    kenpiAnswers.slice(0, 3).forEach(x => box.appendChild(pair(x)));
-    const old = kenpiAnswers.slice(3);
-    if (old.length) {
-      const d = document.createElement("details");
-      d.className = "tk-more";
-      const s = document.createElement("summary");
-      s.textContent = "もっと見る(" + old.length + ")";
-      d.appendChild(s);
-      old.forEach(x => d.appendChild(pair(x)));
-      box.appendChild(d);
-    }
+    recent.forEach(x => box.appendChild(pair(x)));
   })();
 
   (function () {
