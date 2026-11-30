@@ -39,3 +39,7 @@ git push origin main
 ```
 
 push から1分ほどでページに反映されます。
+
+## MVP の受賞者を足すには
+
+`index.html` の `const mvpMonthly`(月間)/`mvpAnnual`(年間)の予約枠の行を、受賞者の1行(`name` / `rank` / `video` を持つ形)に書き換えます。書き方は同じ場所のコメントに例があります。新しい月・年が上。点数は載せません。
