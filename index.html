@@ -620,6 +620,13 @@
   .tk-more { display: flex; flex-direction: column; gap: 6px; }
   .tk-more > summary { align-self: center; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
   .tk-more[open] > summary { margin-bottom: 2px; }
+  .up-row { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .up-when { min-width: 7.5em; color: var(--ink-muted); font-size: 14px; }
+  .up-title { flex: 1; min-width: 10em; font-weight: 600; }
+  .up-badge { font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  .up-done { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+  .up-plan { border-color: var(--accent); color: var(--accent); }
+  .up-think { background: var(--surface-2); color: var(--ink-muted); }
 </style>
 </head>
 <body>
@@ -990,10 +997,57 @@
       `<div class="card-list" style="padding:8px">${items.map(card).join("")}</div>`);
   }
 
+  // これからの大会(日付順)。date が分かれば "YYYY-MM-DD"、未定なら null。when は表示文。
+  // status は "エントリ済み" / "エントリ予定" / "検討中" / ""。終わった大会は自動で消える(date の翌日から、null なら月末を過ぎたら)。
+  const upcoming = [
+    { month:"2026/12", date:"2026-12-12", when:"12月12日", title:"緑区ソフバ大会", status:"エントリ済み" },
+    { month:"2026/12", date:"2026-12-20", when:"12月20日", title:"LUNAクリスマス杯", status:"エントリ予定" },
+    { month:"2027/01", date:"2027-01-10", when:"1月10日", title:"鶴見区ソフトバレーボール大会", status:"エントリ済み" },
+    { month:"2027/02", date:"2027-02-07", when:"2月7日", title:"青葉区・交流大会", status:"エントリ予定" },
+    { month:"2027/02", date:"2027-02-14", when:"2月14日", title:"町田ソフバ大会", status:"検討中" },
+    { month:"2027/02", date:"2027-02-14", when:"2月14日", title:"神奈川オープンソフバ・横須賀", status:"検討中" },
+    { month:"2027/03", date:null, when:"3月13日か20日", title:"横浜シニアソフバ大会・平沼", status:"検討中" },
+    { month:"2027/04", date:null, when:"4月中旬", title:"相模原市大会", status:"" },
+    { month:"2027/06", date:null, when:"6月", title:"青葉区・区長杯", status:"" },
+    { month:"2027/06", date:null, when:"6月末", title:"港北区・交流杯", status:"" },
+    { month:"2027/09", date:null, when:"9月中旬", title:"都筑区・交流会", status:"" },
+    { month:"2027/10", date:null, when:"10月初旬", title:"かながわシニアスポフェス2026・厚木", status:"" },
+    { month:"2027/10", date:null, when:"10月下旬", title:"青葉区近隣地区交流大会", status:"" },
+    { month:"2027/11", date:null, when:"11月初旬", title:"厚木市秋季大会", status:"" },
+    { month:"2027/11", date:null, when:"11月下旬", title:"町田親睦ソフバ大会", status:"" },
+    { month:"2027/11", date:null, when:"11月下旬", title:"横浜市ソフバ秋季大会・平沼", status:"" },
+    { month:"2027/12", date:null, when:"12月中旬", title:"かながわ夢国体記念ソフバ・相模原", status:"" },
+    { month:"2027/12", date:null, when:"12月中旬", title:"緑区ソフバ大会", status:"" },
+    { month:"2027/12", date:null, when:"12月中旬", title:"海老名市ソフトバレー大会", status:"" },
+  ];
+  function upcomingLeft() {
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    return upcoming.filter((u) => {
+      if (u.date) return now <= new Date(u.date + "T00:00:00");
+      const [y, m] = u.month.split("/").map(Number);
+      return now < new Date(y, m, 1);
+    });
+  }
+  function upcomingBlock() {
+    const list = upcomingLeft();
+    if (!list.length) return "";
+    const n = list[0];
+    const md = n.date ? Number(n.date.slice(5, 7)) + "/" + Number(n.date.slice(8)) : Number(n.month.slice(5)) + "月";
+    const rows = list.map((u) => `
+      <div class="up-row">
+        <span class="up-when">${u.when}</span>
+        <span class="up-title">${u.title}</span>
+        ${u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${u.status}</span>` : ""}
+      </div>`).join("");
+    return `<section>${fold("fold-upcoming", fallbackThumb, "これからの大会", "次: " + md + " " + n.title.replace(/(ソフバ|ソフトバレーボール)?大会$/, ""), [],
+      `<div style="padding:8px">${rows}</div>`)}</section>`;
+  }
+
   function render() {
     document.getElementById("app").innerHTML = `
       <section>${practiceBlock()}</section>
       <section>${mvpBlock()}</section>
+      ${upcomingBlock()}
       <section>${fold("fold-events", [...events].sort((a, b) => b.date.localeCompare(a.date))[0].thumb || fallbackThumb, "公式試合", events.length + "件", events,
         `<div id="events-body" style="padding:8px">${eventsInner()}</div>`)}</section>
       <section>${evFold("fold-fine", "公式試合ファインプレー集", (i) => i.title.includes("ファインプレー集"))}</section>
