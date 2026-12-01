@@ -631,6 +631,8 @@
   .up-row { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .up-when { min-width: 7.5em; color: var(--ink-muted); font-size: 14px; }
   .up-title { flex: 1; min-width: 10em; font-weight: 600; }
+  .up-title a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .up-doc { font-size: .8em; font-weight: 500; white-space: nowrap; margin-left: 4px; }
   .up-badge { font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); }
   .up-done { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
   .up-plan { border-color: var(--accent); color: var(--accent); }
@@ -1015,6 +1017,7 @@
   }
 
   // これからの大会(日付順)。date が分かれば "YYYY-MM-DD"、未定なら null。when は表示文。
+  // url があれば大会名と「📄要項」がリンクになる(けん 12/1)。
   // status は "エントリ済み" / "エントリ予定" / "検討中" / ""。終わった大会は自動で消える(date の翌日から、null なら月末を過ぎたら)。
   const upcoming = [
     { month:"2026/12", date:"2026-12-12", when:"12月12日", title:"緑区ソフバ大会", status:"エントリ済み" },
@@ -1022,7 +1025,7 @@
     { month:"2027/01", date:"2027-01-10", when:"1月10日", title:"鶴見区ソフトバレーボール大会", status:"エントリ済み" },
     { month:"2027/02", date:"2027-02-07", when:"2月7日", title:"青葉区・交流大会", status:"エントリ予定" },
     { month:"2027/02", date:"2027-02-14", when:"2月14日", title:"町田ソフバ大会", status:"検討中" },
-    { month:"2027/02", date:"2027-02-14", when:"2月14日", title:"神奈川オープンソフバ・横須賀", status:"検討中" },
+    { month:"2027/02", date:"2027-02-14", when:"2月14日", title:"神奈川オープンソフバ・横須賀", status:"検討中", url:"https://drive.google.com/file/d/1yrKgQDx8DU0j7Q16KywFEgfMgAT5ee4W/view" },
     { month:"2027/03", date:null, when:"3月13日か20日", title:"横浜シニアソフバ大会・平沼", status:"検討中" },
     { month:"2027/04", date:null, when:"4月中旬", title:"相模原市大会", status:"" },
     { month:"2027/05", date:null, when:"5月下旬", title:"全国県予選会兼春季大会・厚木", status:"" },
@@ -1054,7 +1057,7 @@
     const rows = list.map((u) => `
       <div class="up-row">
         <span class="up-when">${u.when}</span>
-        <span class="up-title">${u.title}</span>
+        <span class="up-title">${u.url ? `<a href="${u.url}" target="_blank" rel="noopener">${u.title}</a> <a class="up-doc" href="${u.url}" target="_blank" rel="noopener">📄要項</a>` : u.title}</span>
         ${u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${u.status}</span>` : ""}
       </div>`).join("");
     return `${fold("fold-upcoming", fallbackThumb, "これからの大会", "次: " + md + " " + n.title.replace(/(ソフバ|ソフトバレーボール)?大会$/, ""), [],
