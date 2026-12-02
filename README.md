@@ -1,4 +1,4 @@
-# Drop動画リンク集
+# DROP LOCKER ROOM(旧 Drop動画リンク集)
 
 ソフトバレーチーム「Drop」の練習・大会の動画(YouTube)と写真(Google Photos)のリンク集ページです。
 

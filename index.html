@@ -3,10 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drop動画リンク集</title>
-<link rel="icon" href="assets/drop-icon.jpg">
+<title>DROP LOCKER ROOM</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.jpg">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="ソフトバレーチームDropの練習・大会の動画と写真のリンク集">
+<meta name="description" content="ソフトバレーチームDropの練習・大会の動画と写真 DROP LOCKER ROOM">
+<meta property="og:title" content="DROP LOCKER ROOM">
+<meta property="og:site_name" content="DROP LOCKER ROOM">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://kenboh2009.github.io/drop-videos/assets/drop-logo.jpg">
+<meta property="og:image:width" content="1000">
+<meta property="og:image:height" content="667">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-title" content="DROP LOCKER ROOM">
 <style>
   :root {
     --bg: #F3F6F8;
@@ -65,10 +74,14 @@
     padding: 0 20px;
   }
 
+  .logo-box { text-align: center; }
+  .team-logo { display: block; width: min(100%, 380px); height: auto; margin: 0 auto; border-radius: 14px; box-shadow: 0 4px 16px rgba(20,60,120,.25); }
+  .logo-credit { font-size: 11px; color: var(--ink-muted); letter-spacing: .06em; margin-top: 6px; }
   header.hero {
     padding: 20px 20px 10px;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    gap: 6px;
     align-items: center;
     justify-content: center;
     text-align: left;
@@ -76,9 +89,10 @@
   }
 
   .team-name {
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
+    font-size: clamp(18px, 5.6vw, 28px);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
     margin: 0;
     text-wrap: balance;
     display: flex;
@@ -100,6 +114,10 @@
     color: var(--ink-muted);
     font-weight: 600;
     letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 560px) {
+    .team-sub { font-size: 13px; text-align: center; }
   }
 
   main {
@@ -651,11 +669,14 @@
 <body>
 
 <header class="hero">
+  <div class="logo-box">
+    <img class="team-logo" src="assets/drop-logo.jpg" width="1000" height="667" alt="YOKOHAMA Drop ロゴ">
+    <div class="logo-credit">Designed by こもりん</div>
+  </div>
   <h1 class="team-name">
-    <img class="ball" src="assets/drop-icon.jpg" alt="">
-    Drop
+    DROP LOCKER ROOM
   </h1>
-  <div class="team-sub">ソフトバレーチーム 動画・写真リンク集</div>
+  <div class="team-sub">ソフトバレーチーム Drop 動画・写真</div>
 </header>
 
 
