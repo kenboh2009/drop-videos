@@ -625,6 +625,10 @@
   .tk-ans .tk-who { display: block; font-size: 11px; opacity: .8; }
   .tk-ans .tk-msg.kp a { color: var(--accent); font-weight: 700; margin-right: 10px; white-space: nowrap; }
   .tk-ans .tk-links { display: block; margin-top: 2px; }
+  /* 欄の説明(常に見える1行) */
+  .tk-priv { margin: 8px 0 0; padding: 6px 10px; font-size: 13.5px; font-weight: 600; line-height: 1.5; color: #1f5f3a; background: #e6f4ea; border-radius: 8px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tk-priv { color: #bfe6cb; background: #1f3a2a; } }
+  :root[data-theme="dark"] .tk-priv { color: #bfe6cb; background: #1f3a2a; }
   .tk-more { display: flex; flex-direction: column; gap: 6px; }
   .tk-more > summary { align-self: center; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
   .tk-more[open] > summary { margin-bottom: 2px; }
@@ -669,6 +673,7 @@
                placeholder="例: 最近のおれのイケてるアタックをスローで見たい" aria-label="けんぴーへのメッセージ">
         <button class="tk-send" id="tkSend" type="submit">送る</button>
       </form>
+      <p class="tk-priv">🔒 けんぴーの答えは、<b>聞いた本人だけ</b>に見えます。ほかの人には、質問も答えも見えません。</p>
     </div>
   </div>
   <div class="tk-chips" id="tkChips">
@@ -681,7 +686,7 @@
   <div class="tk-log" id="tkLog" aria-live="polite"></div>
   <!-- 答え(読むところ)と入力(書くところ)を分ける: 入力(書くところ)が上、答えは色つきの箱で下(けん 12/1) -->
   <div class="tk-ans-box" id="tkAnsBox" hidden>
-    <p class="tk-ans-title">💬 みんなの質問と けんぴーの答え<span>(2週間ぶん)</span></p>
+    <p class="tk-ans-title">💬 けんぴーの答え</p>
     <div class="tk-ans" id="tkAns" aria-label="けんぴーの答え"></div>
   </div>
 </section>
@@ -1160,6 +1165,19 @@
   const KENPI_ENTRY_NAME = "entry.1100826835";    // 例: "entry.1234567890"
   const KENPI_ENTRY_TEXT = "entry.1524749485";    // 例: "entry.0987654321"
 
+  // このブラウザだけの鍵(ランダム128ビット・base64url)。送る本文の頭に付け、答えの暗号を開くのにも使う。
+  const KENPI_KEY_NAME = "drop-kenpi-key";
+  const kenpiKey = (function () {
+    try {
+      const k = localStorage.getItem(KENPI_KEY_NAME);
+      if (k && /^[A-Za-z0-9_-]{22}$/.test(k)) return k;
+    } catch (e) {}
+    const u = crypto.getRandomValues(new Uint8Array(16));
+    const k = btoa(String.fromCharCode.apply(null, u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    try { localStorage.setItem(KENPI_KEY_NAME, k); } catch (e) {}
+    return k;
+  })();
+
   // 送れたら "sent"、下書き(未設定)なら "draft" を返す。失敗は例外。
   async function sendToKenpi(name, text) {
     if (!KENPI_FORM_URL || !KENPI_ENTRY_TEXT) return "draft";
@@ -1170,48 +1188,44 @@
     return "sent";
   }
 
-  // けんぴーの答え: 新しい順に上へ足す。1件 = { at:"YYYY-MM-DD", name:"送った人(空ならだれか)", q:"質問", a:"答え(1〜2文)", links:[{label:"…", url:"…"}] }
-  // at の日付が今日を含めて14日以内の答えだけ、全部最初から新しい順に見える。14日より前のものは出ない(消さなくてよい)。テストの送信は載せない。
+  // けんぴーの答え: 全部暗号。1件 = { at:"YYYY-MM-DD", secret:{salt,iv,ct} }(base64)。質問・答え・名前・リンクは暗号の中(平文はページに置かない)。
+  // 暗号は 質問した人のブラウザの鍵 で開く(PBKDF2→AES-GCM)。at が今日を含めて7日以内のものだけ試し、開けたものだけ出る。
+  // 作るのは tools/けんぴーの答えを作る.mjs(同時に Obsidian の「けんぴーへの質問と答え.md」へ平文を書き足す)。テストの要素は載せない。
   const kenpiAnswers = [
-    { at: "2026-12-01", name: "けん", q: "自分の課題と次の目標を設定したい",
-      a: "けんの最近の強みはレシーブ。 A/Bパス率は72%でとってもいいよ。課題はアタック。決定率が11/14の38%から下がってきてる。直近の目標はアタック決定率40%。打ち分けと、トスが来る前の一歩目を意識してみない？",
-      links: [
-        { label: "4:06 ブロックに止められた", url: "https://youtu.be/8HIAekee270?t=243" },
-        { label: "52:23 フェイントを読まれた", url: "https://youtu.be/8HIAekee270?t=3140" }
-      ] },
-    { at: "2026-12-01", name: "けん", q: "自分のプレーが見たい",
-      a: "11/28 の けん の場面だよ。押すとその時刻から見られるよ",
-      links: [
-        { label: "18:22 フェイントで得点", url: "https://youtu.be/8HIAekee270?t=1099" },
-        { label: "18:56 倒れ込んでレシーブ", url: "https://youtu.be/8HIAekee270?t=1133" }
-      ] }
   ];
 
-  (function () {
+  async function kenpiDecrypt(secret, pass) {
+    const b = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
+    const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b(secret.salt), iterations: 200000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b(secret.iv) }, key, b(secret.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  (async function () {
     const box = document.getElementById("tkAns");
     if (!box) return;
     const 今日0時 = new Date(); 今日0時.setHours(0, 0, 0, 0);
-    const recent = kenpiAnswers.filter((x) => { const d = Math.floor((今日0時 - new Date(x.at + "T00:00:00")) / 86400000); return d >= 0 && d < 14; })
+    const recent = kenpiAnswers.filter((x) => x && x.secret).filter((x) => { const d = Math.floor((今日0時 - new Date(x.at + "T00:00:00")) / 86400000); return d >= 0 && d < 7; })
       .sort((p, q) => q.at.localeCompare(p.at));
     if (!recent.length) return;
-    const wrap = document.getElementById("tkAnsBox"); if (wrap) wrap.hidden = false;
     const md = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Number(m[2]) + "/" + Number(m[3]) : (s || ""); };
-    function pair(x) {
+    function pair(x, o) {
       const f = document.createDocumentFragment();
       const q = document.createElement("div");
       q.className = "tk-msg me";
       const w = document.createElement("span");
       w.className = "tk-who";
-      w.textContent = md(x.at) + " " + ((x.name || "").trim() || "だれか");
+      w.textContent = md(x.at) + " " + ((o.name || "").trim() || "だれか");
       q.appendChild(w);
-      q.appendChild(document.createTextNode(x.q || ""));
+      q.appendChild(document.createTextNode(o.q || ""));
       const a = document.createElement("div");
       a.className = "tk-msg kp";
-      a.appendChild(document.createTextNode(x.a || ""));
-      if (x.links && x.links.length) {
+      a.appendChild(document.createTextNode(o.a || ""));
+      if (o.links && o.links.length) {
         const ls = document.createElement("span");
         ls.className = "tk-links";
-        for (const l of x.links) {
+        for (const l of o.links) {
           const el = document.createElement("a");
           el.href = l.url; el.target = "_blank"; el.rel = "noopener";
           el.textContent = l.label;
@@ -1222,13 +1236,20 @@
       f.appendChild(q); f.appendChild(a);
       return f;
     }
-    recent.forEach(x => box.appendChild(pair(x)));
+    let shown = 0;
+    for (const x of recent) {
+      let o; try { o = await kenpiDecrypt(x.secret, kenpiKey); } catch (e) { continue; }
+      box.appendChild(pair(x, o)); shown++;
+    }
+    if (shown) { const wrap = document.getElementById("tkAnsBox"); if (wrap) wrap.hidden = false; }
   })();
 
 
   // 送った内容に合わせて、会話らしく返す(けん 12/1「自然な会話にしてください」)。
   // 「次の試合」はその場で答える。それ以外は受け取りの返事。
-  function kenpiReply(name, text) {
+  const KENPI_LATER = " 答えができたら、このページを開くと見られるよ(このスマホ・このブラウザで)";
+  function kenpiReply(name, text) { const r = kenpiReplyBase(name, text); return /まっててね/.test(r) ? r + KENPI_LATER : r; }
+  function kenpiReplyBase(name, text) {
     const who = name ? name + "、" : "";
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
     // 書き間違いっぽい(短すぎる・同じ字の連打・意味のない英字)ときは、責めずに聞く(けん 12/1)
@@ -1295,12 +1316,13 @@
       const text = input.value.trim();
       if (!text) { input.focus(); return; }
       const name = nameEl.value.trim();
+      const sendText = "【鍵:" + kenpiKey + "】\n" + text;
       try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
       btn.disabled = true;
       say("me", text);
       input.value = "";
       try {
-        const r = await sendToKenpi(name, text);
+        const r = await sendToKenpi(name, sendText);
         say("kp", kenpiReply(name, text),
             r === "draft" ? "(下書きなので送られません)" : "");
       } catch (e) {
