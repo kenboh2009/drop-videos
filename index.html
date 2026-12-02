@@ -622,6 +622,8 @@
   .tk-ans { margin: 0; display: flex; flex-direction: column; gap: 6px; }
   .tk-ans:empty { display: none; }
   .tk-ans .tk-msg { white-space: normal; }
+  .tk-msg.tk-new { animation: tkFlash 3.5s ease-out 1; }
+  @keyframes tkFlash { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
   .tk-ans .tk-who { display: block; font-size: 11px; opacity: .8; }
   .tk-ans .tk-msg.kp a { color: var(--accent); font-weight: 700; margin-right: 10px; white-space: nowrap; }
   .tk-ans .tk-links { display: block; margin-top: 2px; }
@@ -1205,13 +1207,16 @@
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
-  (async function () {
+  const kenpiShown = new Set();
+  const KENPI_PENDING_KEY = "drop-kenpi-pending";
+  // list の中で、まだ出していない自分の答えを出す。新しく出せた数を返す。fresh=true なら目立たせる。
+  async function kenpiRender(list, fresh) {
     const box = document.getElementById("tkAns");
-    if (!box) return;
+    if (!box) return 0;
     const 今日0時 = new Date(); 今日0時.setHours(0, 0, 0, 0);
-    const recent = kenpiAnswers.filter((x) => x && x.secret).filter((x) => { const d = Math.floor((今日0時 - new Date(x.at + "T00:00:00")) / 86400000); return d >= 0 && d < 7; })
+    const recent = list.filter((x) => x && x.secret).filter((x) => { const d = Math.floor((今日0時 - new Date(x.at + "T00:00:00")) / 86400000); return d >= 0 && d < 7; })
       .sort((p, q) => q.at.localeCompare(p.at));
-    if (!recent.length) return;
+    if (!recent.length) return 0;
     const md = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Number(m[2]) + "/" + Number(m[3]) : (s || ""); };
     function pair(x, o) {
       const f = document.createDocumentFragment();
@@ -1239,13 +1244,60 @@
       f.appendChild(q); f.appendChild(a);
       return f;
     }
-    let shown = 0;
+    let shown = 0, first = null;
     for (const x of recent) {
+      if (kenpiShown.has(x.secret.ct)) continue;
       let o; try { o = await kenpiDecrypt(x.secret, kenpiKey); } catch (e) { continue; }
-      box.appendChild(pair(x, o)); shown++;
+      kenpiShown.add(x.secret.ct);
+      const f = pair(x, o);
+      const els = Array.from(f.children);
+      if (fresh) els.forEach((e) => e.classList.add("tk-new"));
+      if (!first) first = els[0];
+      box.appendChild(f); shown++;
     }
-    if (shown) { const wrap = document.getElementById("tkAnsBox"); if (wrap) wrap.hidden = false; }
-  })();
+    if (shown) {
+      const wrap = document.getElementById("tkAnsBox"); if (wrap) wrap.hidden = false;
+      if (fresh && first) { try { first.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { first.scrollIntoView(); } }
+    }
+    return shown;
+  }
+  kenpiRender(kenpiAnswers, false);
+
+  // 質問を送って答えを待っているあいだ、開いたままの画面で最新の答えを取りに行く(見えているときだけ・90秒おき・最長1日)。
+  // ページ自身を取り直して kenpiAnswers の部分だけ読む(別ファイルを増やさない・道具もそのまま)。
+  const KENPI_WAIT_MS = 24 * 3600 * 1000, KENPI_POLL_MS = 90 * 1000;
+  let kenpiTimer = null, kenpiBusy = false;
+  function kenpiPending() {
+    try { const t = Number(localStorage.getItem(KENPI_PENDING_KEY)); return t && Date.now() - t < KENPI_WAIT_MS ? t : 0; } catch (e) { return 0; }
+  }
+  function kenpiMarkPending() { try { localStorage.setItem(KENPI_PENDING_KEY, String(Date.now())); } catch (e) {} kenpiWatch(); }
+  function kenpiStop() { if (kenpiTimer) { clearInterval(kenpiTimer); kenpiTimer = null; } }
+  function kenpiClearPending() { try { localStorage.removeItem(KENPI_PENDING_KEY); } catch (e) {} kenpiStop(); }
+  async function kenpiFetchAnswers() {
+    const u = location.href.split("#")[0].split("?")[0] + "?kp=" + Date.now();
+    const r = await fetch(u, { cache: "no-store" });
+    if (!r.ok) throw new Error("http " + r.status);
+    const t = await r.text();
+    const m = /const kenpiAnswers = \[([\s\S]*?)\n\s*\];/.exec(t);
+    if (!m) throw new Error("no answers");
+    return JSON.parse("[" + m[1].replace(/,\s*$/, "") + "]");
+  }
+  async function kenpiCheck() {
+    if (kenpiBusy) return;
+    if (!kenpiPending()) { kenpiStop(); return; }
+    if (document.hidden) return;
+    kenpiBusy = true;
+    try {
+      const n = await kenpiRender(await kenpiFetchAnswers(), true);
+      if (n) kenpiClearPending();
+    } catch (e) {} finally { kenpiBusy = false; }
+  }
+  function kenpiWatch() {
+    if (!kenpiPending()) return;
+    if (!kenpiTimer) kenpiTimer = setInterval(kenpiCheck, KENPI_POLL_MS);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) kenpiCheck(); });
+  kenpiWatch();
 
 
   // 送った内容に合わせて、会話らしく返す(けん 12/1「自然な会話にしてください」)。
@@ -1254,7 +1306,7 @@
   function kenpiIsPersonal(text) {
     return /自分のプレーが見たい|次の目標を設定したい|自分|おれ|俺|私|わたし|僕|ぼく|うち|あたし/.test(text);
   }
-  const KENPI_LATER = " 答えができたら、このページを開くと見られるよ(このスマホ・このブラウザで)";
+  const KENPI_LATER = " この画面を開いたまま待っててもいいし、閉じてもOK。答えができたら、ここに出るよ(このスマホ・このブラウザで)";
   function kenpiReply(name, text) { const r = kenpiReplyBase(name, text); return /まっててね/.test(r) ? r + KENPI_LATER : r; }
   function kenpiReplyBase(name, text) {
     const who = name ? name + "さん、" : "";
@@ -1347,6 +1399,7 @@
           const nm = text.slice(0, 20);
           const q = pendingText;
           const r = await sendNow(nm, q);
+          if (r === "sent") kenpiMarkPending();
           name = nm; pendingText = null;
           try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
           showAs();
@@ -1357,6 +1410,7 @@
           say("kp", "調べるので名前を教えてね(ニックネームでOK)");
         } else {
           const r = await sendNow(name, text);
+          if (r === "sent") kenpiMarkPending();
           say("kp", kenpiReply(name, text),
               r === "draft" ? "(下書きなので送られません)" : "");
         }
