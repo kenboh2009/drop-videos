@@ -626,6 +626,9 @@
   .tk-ans .tk-msg.kp a { color: var(--accent); font-weight: 700; margin-right: 10px; white-space: nowrap; }
   .tk-ans .tk-links { display: block; margin-top: 2px; }
   /* 欄の説明(常に見える1行) */
+  .tk-as { margin: 4px 0 0; font-size: 12px; color: var(--ink-muted); }
+  .tk-as[hidden] { display: none; }
+  .tk-as button { font: inherit; font-size: 12px; color: var(--accent); background: none; border: 0; padding: 0 2px; text-decoration: underline; cursor: pointer; }
   .tk-priv { margin: 8px 0 0; padding: 6px 10px; font-size: 13.5px; font-weight: 600; line-height: 1.5; color: #1f5f3a; background: #e6f4ea; border-radius: 8px; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tk-priv { color: #bfe6cb; background: #1f3a2a; } }
   :root[data-theme="dark"] .tk-priv { color: #bfe6cb; background: #1f3a2a; }
@@ -674,6 +677,7 @@
         <button class="tk-send" id="tkSend" type="submit">送る</button>
       </form>
       <p class="tk-priv">🔒 けんぴーの答えは、<b>聞いた本人だけ</b>に見えます。ほかの人には、質問も答えも見えません。</p>
+      <p class="tk-as" id="tkAs" hidden><span id="tkAsName"></span>さんとして送ります(<button type="button" id="tkAsNo">ちがう</button>)</p>
     </div>
   </div>
   <div class="tk-chips" id="tkChips">
@@ -682,7 +686,6 @@
     <button type="button" class="tk-chip">月間MVPを予想したい</button>
     <button type="button" class="tk-chip">次の試合を知りたい</button>
   </div>
-  <label class="tk-name">名前(なくてもOK)<input id="tkName" type="text" autocomplete="nickname"></label>
   <div class="tk-log" id="tkLog" aria-live="polite"></div>
   <!-- 答え(読むところ)と入力(書くところ)を分ける: 入力(書くところ)が上、答えは色つきの箱で下(けん 12/1) -->
   <div class="tk-ans-box" id="tkAnsBox" hidden>
@@ -1247,10 +1250,14 @@
 
   // 送った内容に合わせて、会話らしく返す(けん 12/1「自然な会話にしてください」)。
   // 「次の試合」はその場で答える。それ以外は受け取りの返事。
+  // 「その人のこと」の質問か(名前を聞くかどうかの判定)
+  function kenpiIsPersonal(text) {
+    return /自分のプレーが見たい|次の目標を設定したい|自分|おれ|俺|私|わたし|僕|ぼく|うち|あたし/.test(text);
+  }
   const KENPI_LATER = " 答えができたら、このページを開くと見られるよ(このスマホ・このブラウザで)";
   function kenpiReply(name, text) { const r = kenpiReplyBase(name, text); return /まっててね/.test(r) ? r + KENPI_LATER : r; }
   function kenpiReplyBase(name, text) {
-    const who = name ? name + "、" : "";
+    const who = name ? name + "さん、" : "";
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
     // 書き間違いっぽい(短すぎる・同じ字の連打・意味のない英字)ときは、責めずに聞く(けん 12/1)
     if (text.trim().length <= 2 || /^(.)\1{2,}$/.test(text.trim()) || /^[a-zA-Z]{1,8}$/.test(text.trim()))
@@ -1277,15 +1284,26 @@
     const form = document.getElementById("tkForm");
     const input = document.getElementById("tkText");
     const btn = document.getElementById("tkSend");
-    const nameEl = document.getElementById("tkName");
     const log = document.getElementById("tkLog");
     const chips = document.getElementById("tkChips");
+    const asEl = document.getElementById("tkAs");
+    const asName = document.getElementById("tkAsName");
+    const asNo = document.getElementById("tkAsNo");
     const NAME_KEY = "drop-kenpi-name";
     const chipHeads = Array.from(chips.querySelectorAll(".tk-chip")).map(c => c.textContent.trim() + ": ");
 
-    try { nameEl.value = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
-    nameEl.addEventListener("change", () => {
-      try { localStorage.setItem(NAME_KEY, nameEl.value.trim()); } catch (e) {}
+    let name = "";            // 覚えている名前
+    let pendingText = null;   // 名前を聞いている間、まだ送っていない質問
+    try { name = (localStorage.getItem(NAME_KEY) || "").trim(); } catch (e) {}
+    function showAs() {
+      asName.textContent = name;
+      asEl.hidden = !name;
+    }
+    showAs();
+    asNo.addEventListener("click", () => {
+      name = "";
+      try { localStorage.removeItem(NAME_KEY); } catch (e) {}
+      showAs();
     });
 
     chips.addEventListener("click", (ev) => {
@@ -1311,20 +1329,37 @@
       log.appendChild(d);
     }
 
+    async function sendNow(nm, text) {
+      const sendText = "【鍵:" + kenpiKey + "】\n" + text;
+      return sendToKenpi(nm, sendText);
+    }
+
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const text = input.value.trim();
       if (!text) { input.focus(); return; }
-      const name = nameEl.value.trim();
-      const sendText = "【鍵:" + kenpiKey + "】\n" + text;
-      try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
       btn.disabled = true;
       say("me", text);
       input.value = "";
       try {
-        const r = await sendToKenpi(name, sendText);
-        say("kp", kenpiReply(name, text),
-            r === "draft" ? "(下書きなので送られません)" : "");
+        if (pendingText !== null) {
+          // いま入れたのは名前。短くても書き間違い扱いにしない。
+          const nm = text.slice(0, 20);
+          const q = pendingText;
+          const r = await sendNow(nm, q);
+          name = nm; pendingText = null;
+          try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
+          showAs();
+          say("kp", nm + "さんだね、ありがとう！ " + kenpiReply("", q),
+              r === "draft" ? "(下書きなので送られません)" : "");
+        } else if (!name && kenpiIsPersonal(text)) {
+          pendingText = text;
+          say("kp", "調べるので名前を教えてね(ニックネームでOK)");
+        } else {
+          const r = await sendNow(name, text);
+          say("kp", kenpiReply(name, text),
+              r === "draft" ? "(下書きなので送られません)" : "");
+        }
       } catch (e) {
         say("kp", "うまく送れなかった… もう一度おねがい");
         input.value = text;
