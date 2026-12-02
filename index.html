@@ -664,6 +664,8 @@
   .up-done { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
   .up-plan { border-color: var(--accent); color: var(--accent); }
   .up-think { background: var(--surface-2); color: var(--ink-muted); }
+  .up-stage { font-size: 12px; font-weight: 500; color: var(--ink-muted); margin-left: 4px; white-space: nowrap; }
+  .up-sum { display: block; font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -1043,35 +1045,49 @@
           <span class="caret">${iconVideo}</span>
         </a>`;
     }
-    return fold(id, ytThumb(items[0]), title, (items.length + (extra ? 1 : 0)) + "件", items,
+    return fold(id, ytThumb(items[0]), title, (items.length + (extra.match(/<details/g) || []).length) + "件", items,
       `<div class="card-list" style="padding:8px">${extra}${items.map(card).join("")}</div>`);
   }
 
   // これからの大会(日付順)。date が分かれば "YYYY-MM-DD"、未定なら null。when は表示文。
   // url があれば大会名と「📄要項」がリンクになる(けん 12/1)。
   // status は "エントリ済み" / "エントリ予定" / "検討中" / ""。終わった大会は自動で消える(date の翌日から、null なら月末を過ぎたら)。
-  const upcoming = [
-    { month:"2026/12", date:"2026-12-12", when:"12月12日", title:"緑区ソフバ大会", status:"エントリ済み", url:"https://drive.google.com/file/d/11I6JURNCyqdTrb6wXzu4R20LJs0tFHTL/view" },
-    { month:"2026/12", date:"2026-12-20", when:"12月20日", title:"LUNAクリスマス杯", status:"エントリ予定", url:"https://drive.google.com/file/d/1B96QzLMbKSjMxPwI_q7QDjnNwKtW7P4n/view" },
-    { month:"2027/01", date:"2027-01-10", when:"1月10日", title:"鶴見区ソフトバレーボール大会", status:"エントリ済み", url:"https://drive.google.com/file/d/1X2dLgQbYCk4bq5duc5VuPLWpr55AS4Q4/view" },
-    { month:"2027/02", date:"2027-02-07", when:"2月7日", title:"青葉区・交流大会", status:"エントリ予定" },
-    { month:"2027/02", date:"2027-02-14", when:"2月14日", title:"町田ソフバ大会", status:"検討中" },
-    { month:"2027/02", date:"2027-02-14", when:"2月14日", title:"神奈川オープンソフバ・横須賀", status:"検討中", url:"https://drive.google.com/file/d/1yrKgQDx8DU0j7Q16KywFEgfMgAT5ee4W/view" },
-    { month:"2027/03", date:null, when:"3月13日か20日", title:"横浜シニアソフバ大会・平沼", status:"検討中" },
-    { month:"2027/04", date:null, when:"4月中旬", title:"相模原市大会", status:"" },
-    { month:"2027/05", date:null, when:"5月下旬", title:"全国県予選会兼春季大会・厚木", status:"" },
-    { month:"2027/06", date:null, when:"6月", title:"青葉区・区長杯", status:"" },
-    { month:"2027/06", date:null, when:"6月末", title:"港北区・交流杯", status:"" },
-    { month:"2027/09", date:null, when:"9月中旬", title:"都筑区・交流会", status:"" },
-    { month:"2027/10", date:null, when:"10月初旬", title:"かながわシニアスポフェス2027・厚木", status:"" },
-    { month:"2027/10", date:null, when:"10月下旬", title:"青葉区近隣地区交流大会", status:"" },
-    { month:"2027/11", date:null, when:"11月初旬", title:"厚木市秋季大会", status:"" },
-    { month:"2027/11", date:null, when:"11月下旬", title:"町田親睦ソフバ大会", status:"" },
-    { month:"2027/11", date:null, when:"11月下旬", title:"横浜市ソフバ秋季大会・平沼", status:"" },
-    { month:"2027/12", date:null, when:"12月中旬", title:"かながわ夢国体記念ソフバ・相模原", status:"" },
-    { month:"2027/12", date:null, when:"12月中旬", title:"緑区ソフバ大会", status:"" },
-    { month:"2027/12", date:null, when:"12月中旬", title:"海老名市ソフトバレー大会", status:"" },
-  ];
+  // ↓ 下の2つの表(これからの大会・試合の結果)は、大会情報の巡回(drop-video-pipeline/tools/大会情報の巡回.mjs)が
+  //   「ここから」「ここまで」の間だけを書き換える。手で直すときも 1行1件の JSON の形を保つ(けん 12/3)。
+  //   これからの大会: url=要項 / kumiawase=対戦表 / result=結果 / stage=段階(案内・受付中・受付結果・対戦表・結果)
+  const upcoming = /*大会の行:ここから*/[
+    {"month":"2026/12","date":"2026-12-12","when":"12月12日","title":"緑区ソフバ大会","status":"エントリ済み","url":"https://drive.google.com/file/d/11I6JURNCyqdTrb6wXzu4R20LJs0tFHTL/view"},
+    {"month":"2026/12","date":"2026-12-20","when":"12月20日","title":"LUNAクリスマス杯","status":"エントリ予定","url":"https://drive.google.com/file/d/1B96QzLMbKSjMxPwI_q7QDjnNwKtW7P4n/view"},
+    {"month":"2027/01","date":"2027-01-10","when":"1月10日","title":"鶴見区ソフトバレーボール大会","status":"エントリ済み","url":"https://drive.google.com/file/d/1X2dLgQbYCk4bq5duc5VuPLWpr55AS4Q4/view"},
+    {"month":"2027/02","date":"2027-02-07","when":"2月7日","title":"青葉区・交流大会","status":"エントリ予定"},
+    {"month":"2027/02","date":"2027-02-14","when":"2月14日","title":"町田ソフバ大会","status":"検討中"},
+    {"month":"2027/02","date":"2027-02-14","when":"2月14日","title":"神奈川オープンソフバ・横須賀","status":"検討中","url":"https://drive.google.com/file/d/1yrKgQDx8DU0j7Q16KywFEgfMgAT5ee4W/view"},
+    {"month":"2027/03","date":null,"when":"3月13日か20日","title":"横浜シニアソフバ大会・平沼","status":"検討中"},
+    {"month":"2027/04","date":null,"when":"4月中旬","title":"相模原市大会","status":""},
+    {"month":"2027/05","date":null,"when":"5月下旬","title":"全国県予選会兼春季大会・厚木","status":""},
+    {"month":"2027/06","date":null,"when":"6月","title":"青葉区・区長杯","status":""},
+    {"month":"2027/06","date":null,"when":"6月末","title":"港北区・交流杯","status":""},
+    {"month":"2027/09","date":null,"when":"9月中旬","title":"都筑区・交流会","status":""},
+    {"month":"2027/10","date":null,"when":"10月初旬","title":"かながわシニアスポフェス2027・厚木","status":""},
+    {"month":"2027/10","date":null,"when":"10月下旬","title":"青葉区近隣地区交流大会","status":""},
+    {"month":"2027/11","date":null,"when":"11月初旬","title":"厚木市秋季大会","status":""},
+    {"month":"2027/11","date":null,"when":"11月下旬","title":"町田親睦ソフバ大会","status":""},
+    {"month":"2027/11","date":null,"when":"11月下旬","title":"横浜市ソフバ秋季大会・平沼","status":""},
+    {"month":"2027/12","date":null,"when":"12月中旬","title":"かながわ夢国体記念ソフバ・相模原","status":""},
+    {"month":"2027/12","date":null,"when":"12月中旬","title":"緑区ソフバ大会","status":""},
+    {"month":"2027/12","date":null,"when":"12月中旬","title":"海老名市ソフトバレー大会","status":""}
+  ]/*大会の行:ここまで*/;
+  // 試合の結果(新しい順)。summary はチーム名と順位だけ(メンバーの名前は書かない)。result=結果の出どころ
+  const pastResults = /*試合の結果:ここから*/[
+    {"date":"2026-11-23","title":"町田市親睦ソフトバレーボール大会","summary":"Drop AKY(50歳以上の部) 優勝 / Drop(フリーの部) 10チーム中4位"},
+    {"date":"2026-11-01","title":"厚木市ソフトバレーボール秋季大会","summary":"Drop AKY(ブロンズ) 決勝リーグ4位","result":"https://volleyball-atsugi.blog.jp/archives/40960505.html"},
+    {"date":"2026-10-04","title":"かながわシニアスポーツフェスタ2026","summary":"Drop AKY(ネクストシニアの部) 3組6位","result":"https://kanagawa-softvolleyball.com/PDF/20261004_result.pdf"},
+    {"date":"2026-06-21","title":"青葉区ソフトバレーボール大会(第40回区長杯)","summary":"Drop AKY(シルバー) 3位決勝リーグ2位 / DropB(ブロンズ) 予選3位 / DropF(フリー) 下位グループ3位"},
+    {"date":"2026-05-31","title":"全国県予選兼春季大会 in 厚木","summary":"Drop AKY(スポレク T200) 予選リーグ4組3位","result":"https://kanagawa-softvolleyball.com/PDF/20260531_result.pdf"},
+    {"date":"2026-02-01","title":"青葉区民交流大会","summary":"DropB(ブロンズ) 4位 / DropF(フリー) 3位グループ2位 / DropS(シルバー) 予選5位"},
+    {"date":"2025-10-25","title":"青葉区近隣地区交流大会","summary":"Drop(シルバー) 準優勝 / Drop(フリー) 下位グループ1位"},
+    {"date":"2025-04-19","title":"相模原市ソフトバレーボール大会(第23回)","summary":"Drop A(フリーの部) 優勝","result":"https://www.instagram.com/p/DKZC3WKh9Bk/"}
+  ]/*試合の結果:ここまで*/;
   function upcomingLeft() {
     const now = new Date(); now.setHours(0, 0, 0, 0);
     return upcoming.filter((u) => {
@@ -1088,11 +1104,25 @@
     const rows = list.map((u) => `
       <div class="up-row">
         <span class="up-when">${u.when}</span>
-        <span class="up-title">${u.url ? `<a href="${u.url}" target="_blank" rel="noopener">${u.title}</a> <a class="up-doc" href="${u.url}" target="_blank" rel="noopener">📄要項</a>` : u.title}</span>
+        <span class="up-title">${u.url ? `<a href="${u.url}" target="_blank" rel="noopener">${u.title}</a> <a class="up-doc" href="${u.url}" target="_blank" rel="noopener">📄要項</a>` : u.title}${u.kumiawase ? ` <a class="up-doc" href="${u.kumiawase}" target="_blank" rel="noopener">🆚対戦表</a>` : ""}${u.result ? ` <a class="up-doc" href="${u.result}" target="_blank" rel="noopener">🏆結果</a>` : ""}${u.stage ? ` <span class="up-stage">${u.stage}</span>` : ""}</span>
         ${u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${u.status}</span>` : ""}
       </div>`).join("");
     return `${fold("fold-upcoming", fallbackThumb, "これからの大会", "次: " + md + " " + n.title.replace(/(ソフバ|ソフトバレーボール)?大会$/, ""), [],
       `<div style="padding:8px">${rows}</div>`)}`;
+  }
+
+  function resultsBlock() {
+    if (!pastResults.length) return "";
+    const list = [...pastResults].sort((a, b) => b.date.localeCompare(a.date));
+    const n = list[0];
+    const ymd = (d) => d.slice(0, 4) + "/" + Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
+    const rows = list.map((r) => `
+      <div class="up-row">
+        <span class="up-when">${ymd(r.date)}</span>
+        <span class="up-title">${r.result ? `<a href="${r.result}" target="_blank" rel="noopener">${r.title}</a> <a class="up-doc" href="${r.result}" target="_blank" rel="noopener">🏆結果</a>` : r.title}<span class="up-sum">${r.summary}</span></span>
+      </div>`).join("");
+    return fold("fold-results", fallbackThumb, "試合の結果", "最新: " + Number(n.date.slice(5, 7)) + "/" + Number(n.date.slice(8)) + " " + n.title.replace(/(ソフバ|ソフトバレーボール)?大会.*$/, ""), [],
+      `<div style="padding:8px">${rows}</div>`);
   }
 
   function render() {
@@ -1103,7 +1133,7 @@
         `<div id="events-body" style="padding:8px">${eventsInner()}</div>`)}</section>
       <section>${evFold("fold-fine", "公式試合ファインプレー集", (i) => i.title.includes("ファインプレー集"))}</section>
       <section>${evFold("fold-dojo", "道場破り練習", (i) => i.title.includes("道場破り"))}</section>
-      <section>${evFold("fold-ever", "常設コレクション", (i) => !i.title.includes("ファインプレー集") && !i.title.includes("道場破り"), upcomingBlock())}</section>
+      <section>${evFold("fold-ever", "常設コレクション", (i) => !i.title.includes("ファインプレー集") && !i.title.includes("道場破り"), upcomingBlock() + resultsBlock())}</section>
     `;
   }
 
