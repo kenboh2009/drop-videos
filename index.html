@@ -74,15 +74,12 @@
     padding: 0 20px;
   }
 
-  .logo-box { text-align: center; }
-  .team-logo { display: block; width: min(100%, 380px); height: auto; margin: 0 auto; border-radius: 14px; box-shadow: 0 4px 16px rgba(20,60,120,.25); }
-  /* 見出し: スマホはロゴ → 絵(横幅いっぱい・左右10pxほど) → 題名。広い画面はロゴ左1/3・絵右2/3 */
-  .hero-top { width: calc(100% + 20px); margin: 0 -10px; display: grid; grid-template-columns: 1fr; gap: 12px; align-items: center; }
-  .locker-art { display: block; }
+  /* 見出し: ロゴのタオルを掛けたロッカールームの絵1枚(横幅いっぱい) → 題名 */
+  .hero-top { width: calc(100% + 20px); margin: 0 -10px; }
+  .locker-art { display: block; width: 100%; height: auto; }
   @media (min-width: 720px) {
-    .hero-top { width: 100%; max-width: 1000px; margin: 0; grid-template-columns: 1fr 2fr; gap: 20px; }
+    .hero-top { width: 100%; max-width: 1000px; margin: 0; }
   }
-  .logo-credit { font-size: 11px; color: var(--ink-muted); letter-spacing: .06em; margin-top: 6px; }
   header.hero {
     padding: 20px 20px 10px;
     display: flex;
@@ -713,11 +710,7 @@
 
 <header class="hero">
   <div class="hero-top">
-    <div class="logo-box">
-      <img class="team-logo" src="assets/drop-logo.jpg" width="1000" height="667" alt="YOKOHAMA Drop ロゴ">
-      <div class="logo-credit">Designed by こもりん</div>
-    </div>
-    <img class="locker-art" src="assets/locker-room.svg" alt="Drop のロッカールーム" style="width:100%;height:auto">
+    <img class="locker-art" src="assets/locker-header-a.svg" width="1200" height="390" alt="YOKOHAMA Drop のロゴのタオルが掛かったロッカールーム">
   </div>
   <h1 class="team-name">
     DROP LOCKER ROOM
