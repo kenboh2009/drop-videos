@@ -112,15 +112,17 @@
     box-shadow: 0 0 0 1px var(--line);
   }
 
+  /* 題名と説明を1行に(縦に場所をとらない) */
+  .title-line { display: flex; align-items: baseline; justify-content: center; gap: 10px; white-space: nowrap; }
+  .title-line .team-name { font-size: clamp(15px, 4.4vw, 26px); }
   .team-sub {
-    font-size: 15px;
+    font-size: clamp(10px, 2.8vw, 14px);
     color: var(--ink-muted);
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
   }
-
-  @media (max-width: 560px) {
-    .team-sub { font-size: 13px; text-align: center; }
+  @media (max-width: 480px) {
+    .title-line { gap: 7px; }
   }
 
   main {
@@ -712,10 +714,10 @@
   <div class="hero-top">
     <img class="locker-art" src="assets/locker-header-a.svg" width="1200" height="390" alt="YOKOHAMA Drop のロゴのタオルが掛かったロッカールーム">
   </div>
-  <h1 class="team-name">
-    DROP LOCKER ROOM
-  </h1>
-  <div class="team-sub">ソフトバレーチーム Drop 動画・写真</div>
+  <div class="title-line">
+    <h1 class="team-name">DROP LOCKER ROOM</h1>
+    <span class="team-sub">ソフトバレーチーム</span>
+  </div>
 </header>
 
 
