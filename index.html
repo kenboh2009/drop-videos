@@ -1299,6 +1299,16 @@
     return fold("fold-national", fallbackThumb, "全国大会への道 2027", "済 " + done + " / " + ck.length, [], `<div class="ev-body">${body}</div>`);
   }
 
+  // ルールブック(けん 12/9: ロッカールームから参照できるように。ページ順に作り直した PDF。PDFのページ番号＝本のページ番号)
+  const rulebooks = [
+    { title: "ソフトバレーボール競技規則2026(ルールブック)", url: "https://drive.google.com/file/d/13TDWgRFf5yU0jX9aCcFt5Ygczzbp-FGp/view", note: "全88ページ。PDFのページ番号と本に印刷されたページ番号は同じです", addedAt: "2026-12-09" }
+  ];
+  function rulebookBlock() {
+    const body = rulebooks.map((r) => `
+      <div class="nr-item"><div class="nr-text"><div class="ev-links">${evLink([r.title, r.url])}</div><div>${escH(r.note)}</div></div></div>`).join("");
+    return fold("fold-rulebook", fallbackThumb, "ルールブック", rulebooks.length + "件", rulebooks, `<div class="ev-body">${body}</div>`);
+  }
+
   function organizersBlock() {
     const body = organizers.map((o) => `
       <div class="nr-item"><div class="nr-text"><div><b>${escH(o[0])}</b></div><div class="ev-links">${o[1].map(evLink).join("")}</div></div></div>`).join("");
@@ -1313,7 +1323,7 @@
         `<div id="events-body" style="padding:8px">${eventsInner()}</div>`)}</section>
       <section>${evFold("fold-fine", "公式試合ファインプレー集", (i) => i.title.includes("ファインプレー集"))}</section>
       <section>${evFold("fold-dojo", "道場破り練習", (i) => i.title.includes("道場破り"))}</section>
-      <section>${evFold("fold-ever", "常設コレクション", (i) => !i.title.includes("ファインプレー集") && !i.title.includes("道場破り"), upcomingBlock() + resultsBlock() + nationalBlock() + organizersBlock())}</section>
+      <section>${evFold("fold-ever", "常設コレクション", (i) => !i.title.includes("ファインプレー集") && !i.title.includes("道場破り"), upcomingBlock() + resultsBlock() + nationalBlock() + rulebookBlock() + organizersBlock())}</section>
     `;
   }
 
