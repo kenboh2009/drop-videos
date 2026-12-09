@@ -1153,7 +1153,7 @@
     {"month":"2026/12","date":"2026-12-12","when":"12月12日","title":"緑区ソフバ大会","status":"エントリ済み","url":"https://drive.google.com/file/d/11I6JURNCyqdTrb6wXzu4R20LJs0tFHTL/view","d":{"nichiji":"2026年12月12日(土) 9:30〜15:00","kaijo":"横浜市緑スポーツセンター(公共交通機関で)","fee":"1チーム 2000円(代表者会議で支払い)","moshi":"エントリー済み(受理された)","links":[["要項","https://drive.google.com/file/d/11I6JURNCyqdTrb6wXzu4R20LJs0tFHTL/view?usp=drive_link"]],"note":"代表者会議・ルール説明会は 11月14日 11:00(緑スポーツセンター)。","teams":[{"name":"Drop","bu":"フリーの部","members":["かずえ","ゆきよ","ゆい","ゆりこ","るき","けん"]}]}},
     {"month":"2026/12","date":"2026-12-20","when":"12月20日","title":"LUNAクリスマス杯","status":"エントリ予定","url":"https://drive.google.com/file/d/1B96QzLMbKSjMxPwI_q7QDjnNwKtW7P4n/view"},
     {"month":"2027/01","date":"2027-01-10","when":"1月10日","title":"鶴見区ソフトバレーボール大会","status":"エントリ済み","url":"https://drive.google.com/file/d/1X2dLgQbYCk4bq5duc5VuPLWpr55AS4Q4/view","d":{"nichiji":"2027年1月10日(日) 8:45受付・9:20開始・17:00終了","kaijo":"横浜市鶴見スポーツセンター","ball":"T200はミカサ","fee":"1チーム 2000円(代表者会議で支払い)","moshi":"申請済み・受理済み","links":[["要項","https://drive.google.com/file/d/1X2dLgQbYCk4bq5duc5VuPLWpr55AS4Q4/view?usp=sharing"]],"note":"電子ホイッスル可。公共交通機関で(近隣スーパーへの駐車は出入り禁止になる)。目玉あり。","teams":[{"name":"Drop","bu":"T200の部","members":["あき","ゆりこ","かずお","けん"]}]}},
-    {"month":"2027/02","date":"2027-02-07","when":"2月7日","title":"青葉区・交流大会","status":"エントリ予定"},
+    {"month":"2027/02","date":"2027-02-07","when":"2月7日","title":"青葉区・交流大会","status":"エントリ予定","url":"https://drive.google.com/file/d/1aHN61FafgA5VfkAzAbRGyf8ieRCHuWUl/view","stage":"案内・受付中(締切 1/6(水) 18:00)","addedAt":"2026-12-09"},
     {"month":"2027/02","date":"2027-02-14","when":"2月14日","title":"町田ソフバ大会","status":"検討中"},
     {"month":"2027/02","date":"2027-02-14","when":"2月14日","title":"神奈川オープンソフバ・横須賀","status":"検討中","url":"https://drive.google.com/file/d/1yrKgQDx8DU0j7Q16KywFEgfMgAT5ee4W/view","stage":"受付中(締切 1/31)"},
     {"month":"2027/03","date":null,"when":"3月13日か20日","title":"横浜シニアソフバ大会・平沼","status":"検討中"},
@@ -1225,6 +1225,7 @@
     const n = list[0];
     const md = n.date ? Number(n.date.slice(5, 7)) + "/" + Number(n.date.slice(8)) : Number(n.month.slice(5)) + "月";
     const rows = list.map((u) => {
+      const newB = (u.addedAt && Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(u.addedAt + "T00:00:00")) / 86400000) < 7) ? ` <span class="new-badge">NEW!</span>` : "";
       const badge = u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${u.status}</span>` : "";
       if (u.d) {
         const extra = [["要項", u.url], ["対戦表", u.kumiawase], ["結果", u.result]].filter((e) => e[1]);
@@ -1241,7 +1242,7 @@
       return `
       <div class="up-row">
         <span class="up-when">${u.when}</span>
-        <span class="up-title">${u.url ? `<a href="${u.url}" target="_blank" rel="noopener">${u.title}</a> <a class="up-doc" href="${u.url}" target="_blank" rel="noopener">📄要項</a>` : u.title}${u.kumiawase ? ` <a class="up-doc" href="${u.kumiawase}" target="_blank" rel="noopener">🆚対戦表</a>` : ""}${u.result ? ` <a class="up-doc" href="${u.result}" target="_blank" rel="noopener">🏆結果</a>` : ""}${u.stage ? ` <span class="up-stage">${u.stage}</span>` : ""}</span>
+        <span class="up-title">${u.url ? `<a href="${u.url}" target="_blank" rel="noopener">${u.title}</a> <a class="up-doc" href="${u.url}" target="_blank" rel="noopener">📄要項</a>` : u.title}${u.kumiawase ? ` <a class="up-doc" href="${u.kumiawase}" target="_blank" rel="noopener">🆚対戦表</a>` : ""}${u.result ? ` <a class="up-doc" href="${u.result}" target="_blank" rel="noopener">🏆結果</a>` : ""}${u.stage ? ` <span class="up-stage">${u.stage}</span>` : ""}${newB}</span>
         ${badge}
       </div>`;
     }).join("");
