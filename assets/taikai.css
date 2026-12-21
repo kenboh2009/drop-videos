@@ -103,3 +103,12 @@
   button.gm-share.gm-copied { background: var(--accent); }
   button.gm-share.gm-copied svg { color: var(--accent-contrast); }
   .gm-up .gm-top .gm-share { margin-left: 6px; }
+  /* 予定・エントリー済は横1列(月日・印・大会名・案内▾・リンク)。入りきらないときは大会名だけ折り返す */
+  summary.gm-row1 { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+  summary.gm-row1 .gm-date, summary.gm-row1 .up-badge, summary.gm-row1 .new-badge, summary.gm-row1 .gm-open, summary.gm-row1 .gm-share { flex-shrink: 0; white-space: nowrap; }
+  summary.gm-row1 .gm-title { flex: 1 1 auto; min-width: 0; font-size: 15px; }
+  summary.gm-row1 .gm-open { margin-left: auto; }
+  summary.gm-row1 .gm-share { margin-left: 0; }
+  @media (max-width: 420px) { summary.gm-row1 { gap: 6px; } summary.gm-row1 .gm-date { padding: 2px 6px; font-size: 12px; } summary.gm-row1 .up-badge { padding: 2px 7px; } }
+  .gm-fullname { font-size: 15px; font-weight: 800; padding: 2px 2px 0; }
+  details.gm-more .gm-fullname { padding: 6px 2px 0; }

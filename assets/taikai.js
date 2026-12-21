@@ -154,6 +154,13 @@ const TK_ICON = {
   link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"></path><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"></path></svg>',
   doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3.5h9.5L19 8v12.5H5V3.5Z"></path><path d="M14 3.5V8h5"></path><path d="M8.5 13h7M8.5 16.5h4.5"></path></svg>',
 };
+// 行の見出しに出す短い名前(2026-12-21 けん)。「ソフトバレーボール」などの文言を外す。開いた中・共有の文・データは正式な名前のまま
+function taikaiShortName(t) {
+  let s = String(t || "");
+  for (const w of ["ソフトバレーボール", "ソフトバレー", "ソフバ", "ソフト", "バレー"]) s = s.split(w).join("");
+  s = s.replace(/[ \u3000]+/g, " ").replace(/\s*・\s*/g, "・").replace(/・{2,}/g, "・").replace(/^[・\s]+|[・\s]+$/g, "").replace(/・(?=[(（])/g, "");
+  return s || String(t || "");
+}
 const tkChip = (label, url, type) => `<a class="gm-chip ${type}" href="${url}" target="_blank" rel="noopener">${TK_ICON[type] || ""}<span>${escH(label)}</span></a>`;
 const tkIsNew = (addedAt) => !!addedAt && Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(addedAt + "T00:00:00")) / 86400000) < 7;
 
@@ -231,24 +238,24 @@ function taikaiGameRow(g, opt = {}) {
   // 「この大会のリンク」はアイコンのボタン(閉じた行でも見える。押しても行は開き閉じしない: 上の click で preventDefault)
   const share = g.id ? `<button type="button" class="gm-share" data-id="${g.id}" data-title="${escH(title)}" title="この大会のリンク" aria-label="この大会のリンク">${TK_ICON.link}</button>` : "";
   const extra = u ? [["要項", u.url], ["対戦表", u.kumiawase], ["結果", u.result]].filter((x) => x[1]) : (r && r.result ? [["結果", r.result]] : []);
-  const more = d ? `<details class="ev gm-more"${opt.open ? " open" : ""}><summary><span class="ev-more">${g.kind === "予定" ? "案内" : "出場者・対戦・資料"}</span></summary>${evBody(d, extra)}</details>` : "";
+  const more = d ? `<details class="ev gm-more"${opt.open ? " open" : ""}><summary><span class="ev-more">${g.kind === "予定" ? "案内" : "出場者・対戦・資料"}</span></summary><div class="gm-fullname">${escH(title)}</div>${evBody(d, extra)}</details>` : "";
   const thumb = e || r ? `<img class="gm-thumb" src="${(e && e.thumb) || "assets/drop-icon.jpg"}" alt="" loading="lazy">` : "";
   const head = (tail) => `
       <div class="gm-head">
         ${thumb}
         <div class="gm-text">
           <div class="gm-top"><span class="gm-date">${escH(when)}</span>${badge}${taikaiGameNew(g) ? `<span class="new-badge">NEW!</span>` : ""}${tail || ""}</div>
-          <div class="gm-title">${escH(title)}${g.kind === "予定" ? "" : stage}</div>
+          <div class="gm-title" title="${escH(title)}">${escH(taikaiShortName(title))}${stage}</div>
           ${sub}
         </div>
       </div>`;
   // これからの大会は、閉じた1〜2行(日付・状態・大会名)だけ。行のどこを押しても開いて、日時・会場・申込・要項・案内が出る(2026-12-21 けん)
   if (g.kind === "予定") {
     // 開いたら: 段階・要項などのボタン・案内(日時・会場・申込・出場者)
-    const body = (u.stage ? `<div class="gm-line">${escH(u.stage)}</div>` : "") + (chips.length ? `<div class="gm-links">${chips.join("")}</div>` : "") + (d ? evBody(d, extra) : "");
+    const body = `<div class="gm-fullname">${escH(title)}</div>` + (u.stage ? `<div class="gm-line">${escH(u.stage)}</div>` : "") + (chips.length ? `<div class="gm-links">${chips.join("")}</div>` : "") + (d ? evBody(d, extra) : "");
     return `
     <details class="gm gm-up" id="${g.id}" data-kind="予定">
-      <summary>${head(`<span class="gm-open">案内</span>${share}`)}</summary>
+      <summary class="gm-row1"><span class="gm-date">${escH(when)}</span>${badge}<span class="gm-title" title="${escH(title)}">${escH(taikaiShortName(title))}</span>${taikaiGameNew(g) ? `<span class="new-badge">NEW!</span>` : ""}<span class="gm-open">案内</span>${share}</summary>
       <div class="gm-body">${body}</div>
     </details>`;
   }
