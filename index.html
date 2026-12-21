@@ -662,8 +662,8 @@
   .tk-more > summary { align-self: center; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
   .tk-more[open] > summary { margin-bottom: 2px; }
 </style>
-<link rel="stylesheet" href="assets/taikai.css?v=20261221d">
-<script src="assets/taikai.js?v=20261221d"></script>
+<link rel="stylesheet" href="assets/taikai.css?v=20261221e">
+<script src="assets/taikai.js?v=20261221e"></script>
 </head>
 <body>
 
@@ -982,17 +982,18 @@
     const shown = all.filter((x) => activeKinds.has(taikaiGameState(x)) && (activeYear === "all" || taikaiGameYear(x) === activeYear)).length;
     const kbtn = (value, label, on) => `<button type="button" class="filter-btn" data-kind="${value}" aria-pressed="${on}">${label}</button>`;
     const kinds = kbtn("*", "すべて", TAIKAI_STATES.every((k) => activeKinds.has(k))) + TAIKAI_STATES.map((k) => kbtn(k, k, activeKinds.has(k))).join("");
-    return `<div class="filter-bar">${kinds}</div><div class="filter-bar">${buttons}<span class="filter-count">${shown}件</span></div>`;
+    // 年の列はトップから外した(2026-12-21 けん。年の絞り込みは専用ページ tournaments.html にある)。buttons は使わない
+    return `<div class="filter-bar">${kinds}<span class="filter-count">${shown}件</span><a class="tn-link" href="tournaments.html" title="公式試合のページ(URL で共有できます)">🔗 共有</a></div>`;
   }
 
   function eventsInner() {
     const g = gamesNow();
     const pick = (l) => l.filter((x) => activeKinds.has(taikaiGameState(x)) && (activeYear === "all" || taikaiGameYear(x) === activeYear));
     const up = pick(g.upcoming), res = pick(g.results);
-    const group = (id, hash, title, list, none) => `<h3 class="gm-group" id="${id}">${title}<span class="gm-n">${list.length}件</span></h3>` +
-      (list.length ? `<div class="gm-list">${list.map((x) => taikaiGameRow(x)).join("")}</div>` : `<p class="gm-none">${none}</p>`);
+    // 小見出しはトップから外した(2026-12-21 けん)。id は点検(大会ページの点検.mjs)と古いリンクのために一覧の箱に残す
+    const group = (id, hash, title, list, none) => list.length ? `<div class="gm-list gm-sec" id="${id}">${list.map((x) => taikaiGameRow(x)).join("")}</div>` : `<p class="gm-none" id="${id}">${none}</p>`;
     const showUp = activeKinds.has("予定") || activeKinds.has("エントリー済"), showRes = activeKinds.has("結果");
-    return `<div class="tn-share"><a href="tournaments.html">🔗 公式試合のページを開く(予定・結果で絞り込んで URL で共有できます)</a></div>` + filterBar(g) +
+    return filterBar(g) +
       (showUp ? group("fold-upcoming", "#upcoming", "これからの大会", up, "当てはまる予定はありません。") : "") +
       (showRes ? group("fold-results", "#results", "試合の結果・動画", res, "当てはまる記録はありません。") : "") +
       (!showUp && !showRes ? `<p class="gm-none">上のボタンで「予定」「エントリー済」「結果」を選んでください。</p>` : "");
@@ -1430,7 +1431,7 @@
       const n = upcomingLeft()[0];
       if (n) {
         const md = n.date ? Number(n.date.slice(5, 7)) + "/" + Number(n.date.slice(8)) : n.when;
-        return who + "次は " + md + " の「" + n.title + "」だよ！" + (n.status ? "(" + n.status + ")" : "") + " 上の「これからの大会」に一覧があるよ。";
+        return who + "次は " + md + " の「" + n.title + "」だよ！" + (n.status ? "(" + taikaiStatusLabel(n.status) + ")" : "") + " 上の「これからの大会」に一覧があるよ。";
       }
     }
     if (/プレー|アタック|レシーブ|サーブ|トス|ブロック|スロー|動画/.test(text) && /見たい|見せて|ほしい/.test(text))

@@ -9,6 +9,9 @@
 //   true  … ゲストの名前も出場者の欄に並ぶ(そのときは各チームに guests:["名前",…] を足す。いまのデータには人数 ng だけで名前は入っていない)
 const SHOW_GUEST_NAMES = false;
 
+// 画面に出す状態の言葉。データの値("エントリ済み")は大会情報の巡回が使うので変えず、表示だけ「エントリー済」にする(2026-12-21 けん)
+const taikaiStatusLabel = (s) => s === "エントリ済み" ? "エントリー済" : s;
+
 const escH = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const ymdText = (d) => d.slice(0, 4) + "/" + Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
 const linkKey = (u) => { const m = /\/d\/([^/?#]+)/.exec(u); return m ? m[1] : u; };
@@ -74,7 +77,7 @@ function taikaiUpcomingRows(list, opt = {}) {
   const op = opt.open ? " open" : "";
   return list.map((u) => {
     const newB = (u.addedAt && Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(u.addedAt + "T00:00:00")) / 86400000) < 7) ? ` <span class="new-badge">NEW!</span>` : "";
-    const badge = u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${u.status}</span>` : "";
+    const badge = u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${escH(taikaiStatusLabel(u.status))}</span>` : "";
     if (u.d) {
       const extra = [["要項", u.url], ["対戦表", u.kumiawase], ["結果", u.result]].filter((e) => e[1]);
       return `
@@ -176,13 +179,11 @@ function taikaiGameRow(g, opt = {}) {
   const u = g.up, r = g.res, e = g.ev, d = (u && u.d) || (r && r.d);
   const title = (r && r.title) || (u && u.title) || (e && e.title) || "";
   const when = g.kind === "予定" ? u.when : ymdText(g.date);
-  const badge = u && u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${escH(u.status)}</span>` : "";
+  const badge = u && u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${escH(taikaiStatusLabel(u.status))}</span>` : "";
   const stage = u && u.stage ? ` <span class="up-stage">${escH(u.stage)}</span>` : "";
   let sub = "";
-  // エントリー済の行は、閉じていても日時・会場・メンバーを出す(2026-12-21 けん)。予定(検討中・未定)の行は日付・印・大会名だけ
-  const entered = g.kind === "予定" && u.status === "エントリ済み";
-  if (entered && d) sub = [["日時", d.nichiji && escH(d.nichiji)], ["会場", d.kaijo && escH(d.kaijo)]].filter((x) => x[1]).map((x) => `<span class="gm-line"><b>${x[0]}</b> ${x[1]}</span>`).join("") +
-    (d.teams || []).map((t) => `<span class="gm-line gm-team"><b>${escH(t.name)}${t.bu ? `<span class="ev-bu">${escH(t.bu)}</span>` : ""}</b> ${teamNames(t)}</span>`).join("");
+  // これからの大会(予定・エントリー済)の行は、閉じた形では月日・印・大会名だけ。ほかは全部「案内」(押すと開く所)の中(2026-12-21 けん)
+  if (g.kind === "予定") sub = "";
   else if (r) sub = `<span class="gm-sum">${escH(r.summary)}</span>`;
   const chips = [];
   if (e && e.video) chips.push(tkChip("YouTube", e.video, "video"));
@@ -199,15 +200,14 @@ function taikaiGameRow(g, opt = {}) {
         ${thumb}
         <div class="gm-text">
           <div class="gm-top"><span class="gm-date">${escH(when)}</span>${badge}${taikaiGameNew(g) ? `<span class="new-badge">NEW!</span>` : ""}${tail || ""}</div>
-          <div class="gm-title">${escH(title)}${stage}</div>
+          <div class="gm-title">${escH(title)}${g.kind === "予定" ? "" : stage}</div>
           ${sub}
         </div>
       </div>`;
   // これからの大会は、閉じた1〜2行(日付・状態・大会名)だけ。行のどこを押しても開いて、日時・会場・申込・要項・案内が出る(2026-12-21 けん)
   if (g.kind === "予定") {
-    // 開いたら: 要項などのボタンと案内(エントリー済は、閉じた行に出している日時・会場・メンバーを除く)
-    const dd = d && entered ? { ...d, nichiji: "", kaijo: "", teams: [] } : d;
-    const body = (chips.length ? `<div class="gm-links">${chips.join("")}</div>` : "") + (dd ? evBody(dd, extra) : "");
+    // 開いたら: 段階・要項などのボタン・案内(日時・会場・申込・出場者)
+    const body = (u.stage ? `<div class="gm-line">${escH(u.stage)}</div>` : "") + (chips.length ? `<div class="gm-links">${chips.join("")}</div>` : "") + (d ? evBody(d, extra) : "");
     if (!body) return `
     <div class="gm gm-up" data-kind="予定">${head()}
     </div>`;
