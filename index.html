@@ -900,7 +900,8 @@
   // **「練習」以外の名前が付いている日だけ**出す。
   function day(d) {
     const videos = d.videos
-      .map((v) => chip(v.name, `https://www.youtube.com/watch?v=${v.id}`, "video"))
+      // 動画が1本だけの日はボタンを「動画」にそろえる。2本以上なら名前(ステージ側・壁側 など)のまま(2026-12-21 けん)
+      .map((v) => chip(d.videos.length === 1 ? "動画" : v.name, `https://www.youtube.com/watch?v=${v.id}`, "video"))
       .join("");
     // 講評は動画とは別の列に置く。無い日も列だけ残して、縦に揃えて見えるようにする。
     // analysis: AI分析動画(kouhyou/play<日>.html)。ある日だけ、講評の左に黄色のボタン
