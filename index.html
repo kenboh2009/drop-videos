@@ -661,6 +661,10 @@
   .tk-more { display: flex; flex-direction: column; gap: 6px; }
   .tk-more > summary { align-self: center; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
   .tk-more[open] > summary { margin-bottom: 2px; }
+  /* 見出しの行に置く YouTube のボタン(Drop!練習の再生リスト。2026-12-21 けん) */
+  summary .chip.fold-yt { flex-shrink: 0; margin-left: auto; }
+  summary .chip.fold-yt + .practice-hint { margin-left: 8px; }
+  @media (max-width: 480px) { summary .chip.fold-yt + .practice-hint + .caret { margin-left: 4px; } }
 </style>
 <link rel="stylesheet" href="assets/taikai.css?v=20261221i">
 <script src="assets/taikai.js?v=20261221i"></script>
@@ -939,7 +943,8 @@
     const 今日0時 = new Date(); 今日0時.setHours(0, 0, 0, 0);
     return items.some((i) => i.addedAt && Math.floor((今日0時 - new Date(i.addedAt + "T00:00:00")) / 86400000) < 7);
   }
-  function fold(id, thumbSrc, title, countText, items, inner) {
+  // headExtra: 見出しの行に置くボタン(「Drop!練習」の YouTube 再生リストなど)。押してもリンクが開くだけで、枠は開き閉じしない
+  function fold(id, thumbSrc, title, countText, items, inner, headExtra = "") {
     return `
       <details class="practice" id="${id}">
         <summary>
@@ -948,6 +953,7 @@
           <span class="practice-count">${countText}</span>
           ${hasNew(items) ? `<span class="new-badge">NEW!</span>` : ""}
           <!-- 「>」だけでは押せることが伝わらなかったので、言葉でも書く(2026-08-19) -->
+          ${headExtra}
           <span class="practice-hint">押すと一覧が開きます</span>
           <span class="caret">${iconCaret}</span>
         </summary>
@@ -958,11 +964,7 @@
   function practiceBlock() {
     return `
       ${fold("fold-practice", "thumbs/ev-00.jpg", "Drop!練習", practiceDays.length + "回ぶん", practiceDays,
-        `<div class="day-list">${practiceDays.map(day).join("")}</div>`)}
-      <p class="empty" style="padding:10px 4px 0; font-size:13px">
-        再生リストをまとめて開く場合は
-        <a href="${practicePlaylist}" target="_blank" rel="noopener">こちら</a>。
-      </p>
+        `<div class="day-list">${practiceDays.map(day).join("")}</div>`, chip("YouTube", practicePlaylist, "video").replace('class="chip video"', 'class="chip video fold-yt"'))}
     `;
   }
 
