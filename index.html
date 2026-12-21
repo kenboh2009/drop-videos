@@ -661,53 +661,9 @@
   .tk-more { display: flex; flex-direction: column; gap: 6px; }
   .tk-more > summary { align-self: center; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
   .tk-more[open] > summary { margin-bottom: 2px; }
-  .up-row { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .up-when { min-width: 7.5em; color: var(--ink-muted); font-size: 14px; }
-  .up-title { flex: 1; min-width: 10em; font-weight: 600; }
-  .up-title a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-  .up-doc { font-size: .8em; font-weight: 500; white-space: nowrap; margin-left: 4px; }
-  .up-badge { font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); }
-  .up-done { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
-  .up-plan { border-color: var(--accent); color: var(--accent); }
-  .up-think { background: var(--surface-2); color: var(--ink-muted); }
-  .up-stage { font-size: 12px; font-weight: 500; color: var(--ink-muted); margin-left: 4px; white-space: nowrap; }
-  .up-sum { display: block; font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-top: 2px; }
-  /* 大会の案内(行を押すと開く)・全国大会への道・主催者の大会ページ(2026-12-03) */
-  details.ev > summary { list-style: none; cursor: pointer; }
-  details.ev > summary::-webkit-details-marker { display: none; }
-  .ev-more { font-size: 12px; color: var(--accent); white-space: nowrap; }
-  .ev-more::after { content: " ▾"; }
-  details.ev[open] .ev-more::after { content: " ▴"; }
-  details.ev[open] > summary { background: var(--surface-2); }
-  .ev-body { padding: 8px 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
-  .ev-sec { margin: 14px 0 4px; font-size: 13px; font-weight: 700; color: var(--ink-muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
-  .ev-info { display: grid; grid-template-columns: 4.5em 1fr; gap: 2px 8px; margin: 0; }
-  .ev-k { color: var(--ink-muted); font-size: 13px; }
-  .ev-v { min-width: 0; overflow-wrap: anywhere; }
-  .ev-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-  .ev-body a { color: var(--accent); }
-  .ev-team { margin: 4px 0; }
-  .ev-team b { font-weight: 700; }
-  .ev-bu { font-size: 12px; color: var(--ink-muted); margin-left: 4px; }
-  .ev-staff { font-size: 13px; color: var(--ink-muted); }
-  .ev-res { margin: 8px 0; }
-  .ev-h { font-weight: 700; margin-left: 4px; }
-  .ev-tw { overflow-x: auto; margin: 4px 0; }
-  .ev-t { border-collapse: collapse; font-size: 13px; width: 100%; min-width: 16em; }
-  .ev-t th { text-align: left; font-weight: 600; color: var(--ink-muted); background: var(--surface-2); padding: 3px 8px; white-space: nowrap; }
-  .ev-t td { padding: 3px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .ev-t td:not(:last-child) { white-space: nowrap; }
-  .ev-memo { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
-  .ev-hito { font-weight: 600; }
-  .up-skip { opacity: .65; padding: 4px 6px; }
-  .up-skip .up-title { font-weight: 500; font-size: 13px; }
-  .nr-item { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; }
-  .nr-box { flex: none; min-width: 3em; text-align: center; font-size: 12px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-muted); }
-  .nr-done { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
-  .nr-todo { border-color: var(--accent); color: var(--accent); }
-  .nr-text { min-width: 0; overflow-wrap: anywhere; }
-  .nr-note { font-size: 13px; color: var(--ink-muted); }
 </style>
+<link rel="stylesheet" href="assets/taikai.css?v=20261221b">
+<script src="assets/taikai.js?v=20261221b"></script>
 </head>
 <body>
 
@@ -1010,23 +966,34 @@
   }
 
   // 大会・試合記録に含まれる年を新しい順に集める
-  const years = [...new Set(events.map((e) => e.date.slice(0, 4)))].sort().reverse();
+  // 公式試合 = events(動画・写真)・upcoming(これからの大会)・pastResults(試合の結果)を大会の日付でつないだもの(2026-12-21 けん)。
+  // 描き方は assets/taikai.js(専用ページ tournaments.html と共通)。年の絞り込みは「これから」「これまで」の両方にかかる。
   let activeYear = "all";
+  const gamesNow = () => taikaiGames({ upcoming, pastResults, events });
 
-  function filterBar() {
+  function filterBar(g) {
+    const all = [...g.upcoming, ...g.results];
+    const years = [...new Set(all.map(taikaiGameYear))].sort().reverse();
     const btn = (value, label) =>
       `<button type="button" class="filter-btn" data-year="${value}" aria-pressed="${activeYear === value}">${label}</button>`;
     const buttons = [btn("all", "すべて"), ...years.map((y) => btn(y, y))].join("");
-    const shown = activeYear === "all" ? events.length : events.filter((e) => e.date.startsWith(activeYear)).length;
+    const shown = activeYear === "all" ? all.length : all.filter((x) => taikaiGameYear(x) === activeYear).length;
     return `<div class="filter-bar">${buttons}<span class="filter-count">${shown}件</span></div>`;
   }
 
   function eventsInner() {
-    const shownEvents = activeYear === "all" ? events : events.filter((e) => e.date.startsWith(activeYear));
-    const eventList = shownEvents.length
-      ? `<div class="card-list">${shownEvents.map(card).join("")}</div>`
-      : `<p class="empty">この年の記録はまだありません。</p>`;
-    return filterBar() + eventList;
+    const g = gamesNow();
+    const pick = (l) => activeYear === "all" ? l : l.filter((x) => taikaiGameYear(x) === activeYear);
+    const up = pick(g.upcoming), res = pick(g.results);
+    const group = (id, hash, title, list, none) => `<h3 class="gm-group" id="${id}">${title}<span class="gm-n">${list.length}件</span></h3>` +
+      (list.length ? `<div class="gm-list">${list.map((x) => taikaiGameRow(x)).join("")}</div>` : `<p class="gm-none">${none}</p>`);
+    return `<div class="tn-share"><a href="tournaments.html">🔗 公式試合のページを開く(予定・結果で絞り込んで URL で共有できます)</a></div>` + filterBar(g) +
+      group("fold-upcoming", "#upcoming", "これからの大会", up, "この年の予定はありません。") +
+      group("fold-results", "#results", "試合の結果・動画", res, "この年の記録はまだありません。");
+  }
+  function eventsCount() {
+    const g = gamesNow();
+    return (g.upcoming.length + g.results.length) + "件";
   }
 
   // --- MVP(2026-11-30 けんの指示) ---
@@ -1095,46 +1062,7 @@
       `<div class="card-list" style="padding:8px">${extra}${items.map(card).join("")}</div>`);
   }
 
-  // ★ゲストの名前を出すか。ここ1か所で切り替える(2026-12-03 けん: 既定は「出さない」。返事待ち)。
-  //   false … 出場者の欄は「+ ゲストN名」とだけ出る(名前は画面に出ない)
-  //   true  … ゲストの名前も出場者の欄に並ぶ(そのときは各チームに guests:["名前",…] を足す。いまのデータには人数 ng だけで名前は入っていない)
-  const SHOW_GUEST_NAMES = false;
-
-  const escH = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const ymdText = (d) => d.slice(0, 4) + "/" + Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
-  const linkKey = (u) => { const m = /\/d\/([^/?#]+)/.exec(u); return m ? m[1] : u; };
-  const evLink = (l) => `<a href="${l[1]}" target="_blank" rel="noopener">${escH(l[0])}</a>`;
-  function evSec(title, html) { return html ? `<h4 class="ev-sec">${title}</h4>${html}` : ""; }
-
-  // 案内の中身。d = 行の "d"。extra = 行のほかのリンク(要項・対戦表・結果)
-  function evBody(d, extra) {
-    const place = d.kaijo ? (d.map ? `<a href="${d.map}" target="_blank" rel="noopener">${escH(d.kaijo)}</a>` : escH(d.kaijo)) : "";
-    const info = [["日時", d.nichiji && escH(d.nichiji)], ["会場", place], ["ボール", d.ball && escH(d.ball)], ["参加料", d.fee && escH(d.fee)], ["申込", d.moshi && escH(d.moshi)]]
-      .filter((x) => x[1]).map((x) => `<div class="ev-k">${x[0]}</div><div class="ev-v">${x[1]}</div>`).join("");
-    const links = [...(d.links || [])];
-    for (const e of extra || []) if (e[1] && !links.some((l) => linkKey(l[1]) === linkKey(e[1]))) links.push(e);
-    const teams = (d.teams || []).map((t) => {
-      // ゲストの名前は index.html に入れない。人数 ng だけ持つ。けんが載せてよいと言ったら、チームに guests:["名前",…] を足し、SHOW_GUEST_NAMES を true にする。
-      const g = t.guests || [], ng = t.ng ?? g.length;
-      let names = (t.members || []).map(escH).join("・");
-      if (SHOW_GUEST_NAMES && g.length) names += "・" + g.map(escH).join("・");
-      else if (ng) names += " + ゲスト" + ng + "名";
-      return `<div class="ev-team"><b>${escH(t.name)}</b>${t.bu ? `<span class="ev-bu">${escH(t.bu)}</span>` : ""}<div>${names}</div>${t.staff ? `<div class="ev-staff">${escH(t.staff)}</div>` : ""}</div>`;
-    }).join("");
-    const res = (d.res || []).map((x) => {
-      const table = x.rows ? `<div class="ev-tw"><table class="ev-t"><thead><tr>${(x.cols || []).map((c) => `<th>${escH(c)}</th>`).join("")}</tr></thead><tbody>${x.rows.map((r) => `<tr>${r.map((c) => `<td>${escH(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
-      return `<div class="ev-res"><b>${escH(x.t)}</b><span class="ev-h">${escH(x.h)}</span>${table}${x.memo ? `<div class="ev-memo">${escH(x.memo)}</div>` : ""}</div>`;
-    }).join("");
-    return `<div class="ev-body">
-      ${info ? `<div class="ev-info">${info}</div>` : ""}
-      ${evSec("資料", links.length ? `<div class="ev-links">${links.map(evLink).join("")}</div>` : "")}
-      ${evSec("出場チームと出場者", teams)}
-      ${evSec("結果", res)}
-      ${evSec("動画・写真・ファインプレー集", d.media ? `<div class="ev-links">${d.media.map(evLink).join("")}</div>` : "")}
-      ${evSec("備考", d.note ? `<div>${escH(d.note)}</div>` : "")}
-      ${evSec("ひとこと", d.hito ? `<div class="ev-hito">${escH(d.hito)}</div>` : "")}
-    </div>`;
-  }
+  // ゲストの名前の出し方(SHOW_GUEST_NAMES)・案内の中身(evBody)・escH などは assets/taikai.js に移した(専用ページ tournaments.html と共通)。
 
   // 主催者の大会ページ(けんの年間スケジュールの下に付いていた一覧)
   const organizers = [
@@ -1210,74 +1138,8 @@
     {"g":"今後の確認","t":"2027年の全国大会予選(県主催・例年5月末・厚木)の要項と、JVAチーム登録の締切","s":"まだ","n":"要項が出たら、登録の締切と合わせて確認する"},
     {"g":"メモ","t":"県主催以上の大会は、JVAチーム登録が基本","n":"未登録チームは参加できても参加料が高い(例: 5/31 厚木は登録チーム4000円・未登録チーム6000円)。神奈川県でJVAに登録されているチームは25"}
   ]/*全国への道:ここまで*/;
-  function upcomingLeft() {
-    const now = new Date(); now.setHours(0, 0, 0, 0);
-    return upcoming.filter((u) => {
-      if (u.date) return now <= new Date(u.date + "T00:00:00");
-      const [y, m] = u.month.split("/").map(Number);
-      return now < new Date(y, m, 1);
-    });
-  }
-  function upcomingBlock() {
-    const list = upcomingLeft();
-    if (!list.length) return "";
-    const n = list[0];
-    const md = n.date ? Number(n.date.slice(5, 7)) + "/" + Number(n.date.slice(8)) : Number(n.month.slice(5)) + "月";
-    const rows = list.map((u) => {
-      const newB = (u.addedAt && Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(u.addedAt + "T00:00:00")) / 86400000) < 7) ? ` <span class="new-badge">NEW!</span>` : "";
-      const badge = u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${u.status}</span>` : "";
-      if (u.d) {
-        const extra = [["要項", u.url], ["対戦表", u.kumiawase], ["結果", u.result]].filter((e) => e[1]);
-        return `
-      <details class="ev">
-        <summary class="up-row">
-          <span class="up-when">${u.when}</span>
-          <span class="up-title">${escH(u.title)}${u.stage ? ` <span class="up-stage">${u.stage}</span>` : ""}</span>
-          ${badge}<span class="ev-more">案内</span>
-        </summary>
-        ${evBody(u.d, extra)}
-      </details>`;
-      }
-      return `
-      <div class="up-row">
-        <span class="up-when">${u.when}</span>
-        <span class="up-title">${u.url ? `<a href="${u.url}" target="_blank" rel="noopener">${u.title}</a> <a class="up-doc" href="${u.url}" target="_blank" rel="noopener">📄要項</a>` : u.title}${u.kumiawase ? ` <a class="up-doc" href="${u.kumiawase}" target="_blank" rel="noopener">🆚対戦表</a>` : ""}${u.result ? ` <a class="up-doc" href="${u.result}" target="_blank" rel="noopener">🏆結果</a>` : ""}${u.stage ? ` <span class="up-stage">${u.stage}</span>` : ""}${newB}</span>
-        ${badge}
-      </div>`;
-    }).join("");
-    return `${fold("fold-upcoming", fallbackThumb, "これからの大会", "次: " + md + " " + n.title.replace(/(ソフバ|ソフトバレーボール)?大会$/, ""), [],
-      `<div style="padding:8px">${rows}</div>`)}`;
-  }
-
-  // 試合の結果。skip が立っている行は「不参加」「中止」と小さく残すだけ。d があれば押すと案内が開く。
-  function resultsBlock() {
-    if (!pastResults.length) return "";
-    const list = [...pastResults].sort((a, b) => b.date.localeCompare(a.date));
-    const n = list.find((r) => !r.skip) || list[0];
-    const rows = list.map((r) => {
-      if (r.skip) return `
-      <div class="up-row up-skip">
-        <span class="up-when">${ymdText(r.date)}</span>
-        <span class="up-title">${escH(r.title)}<span class="up-sum">${escH(r.summary)}</span></span>
-      </div>`;
-      if (r.d) return `
-      <details class="ev">
-        <summary class="up-row">
-          <span class="up-when">${ymdText(r.date)}</span>
-          <span class="up-title">${escH(r.title)}<span class="up-sum">${escH(r.summary)}</span></span>
-          <span class="ev-more">案内</span>
-        </summary>
-        ${evBody(r.d, r.result ? [["結果", r.result]] : [])}
-      </details>`;
-      return `
-      <div class="up-row">
-        <span class="up-when">${ymdText(r.date)}</span>
-        <span class="up-title">${r.result ? `<a href="${r.result}" target="_blank" rel="noopener">${r.title}</a> <a class="up-doc" href="${r.result}" target="_blank" rel="noopener">🏆結果</a>` : r.title}<span class="up-sum">${r.summary}</span></span>
-      </div>`;
-    }).join("");
-    return fold("fold-results", fallbackThumb, "試合の結果", "最新: " + Number(n.date.slice(5, 7)) + "/" + Number(n.date.slice(8)) + " " + n.title.replace(/(ソフバ|ソフトバレーボール)?大会.*$/, ""), [],
-      `<div style="padding:8px">${rows}</div>`);
-  }
+  // これからの大会・試合の結果は「公式試合」にまとめた(上の eventsInner)。描き方は assets/taikai.js。データはこの上の2つの表だけ。
+  function upcomingLeft() { return taikaiUpcomingLeft(upcoming); }
 
   // 全国大会への道 2027(チェックリスト。済/まだ。大会情報の巡回が講習会の行を書き換える)
   function nationalBlock() {
@@ -1318,11 +1180,11 @@
     document.getElementById("app").innerHTML = `
       <section>${practiceBlock()}</section>
       <section>${mvpBlock()}</section>
-      <section>${fold("fold-events", [...events].sort((a, b) => b.date.localeCompare(a.date))[0].thumb || fallbackThumb, "公式試合", events.length + "件", events,
+      <section>${fold("fold-events", [...events].sort((a, b) => b.date.localeCompare(a.date))[0].thumb || fallbackThumb, "公式試合", eventsCount(), [...events, ...upcomingLeft()],
         `<div id="events-body" style="padding:8px">${eventsInner()}</div>`)}</section>
       <section>${evFold("fold-fine", "公式試合ファインプレー集", (i) => i.title.includes("ファインプレー集"))}</section>
       <section>${evFold("fold-dojo", "道場破り練習", (i) => i.title.includes("道場破り"))}</section>
-      <section>${evFold("fold-ever", "常設コレクション", (i) => !i.title.includes("ファインプレー集") && !i.title.includes("道場破り"), upcomingBlock() + resultsBlock() + nationalBlock() + rulebookBlock() + organizersBlock())}</section>
+      <section>${evFold("fold-ever", "常設コレクション", (i) => !i.title.includes("ファインプレー集") && !i.title.includes("道場破り"), nationalBlock() + rulebookBlock() + organizersBlock())}</section>
     `;
   }
 

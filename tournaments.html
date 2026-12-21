@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop の公式試合(これからの大会・試合の結果) | DROP LOCKER ROOM</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.jpg">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="ソフトバレーチーム Drop の公式試合: これからの大会と試合の結果・動画">
+<meta property="og:title" content="Drop の公式試合 | これからの大会・試合の結果">
+<meta property="og:description" content="ソフトバレーチーム Drop のこれからの大会(日時・会場・エントリー)と、これまでの試合の結果・動画・写真。DROP LOCKER ROOM">
+<meta property="og:site_name" content="DROP LOCKER ROOM">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kenboh2009.github.io/drop-videos/tournaments.html">
+<meta property="og:image" content="https://kenboh2009.github.io/drop-videos/assets/drop-logo.jpg">
+<meta property="og:image:width" content="1000">
+<meta property="og:image:height" content="667">
+<meta name="twitter:card" content="summary_large_image">
+<!--
+  このページにはデータを置かない。データは index.html の3つの表だけ:
+    events(公式試合の動画・写真) / upcoming(/*大会の行:ここから*/〜) / pastResults(/*試合の結果:ここから*/〜)
+  開くたびに index.html を読み、描き方は assets/taikai.js(index.html と共通)を使う。
+  絞り込みは URL に残る(初めの状態のときは何も付けない):
+    ?k=予定,エントリー済,結果 … 状態(複数選び。初めは エントリー済・結果)
+    &y=2026 … 年 / &t=Drop か DropAKY … チーム
+    #upcoming / #results でも開ける(予定+エントリー済 / 結果だけ)
+-->
+<style>
+  :root {
+    --bg: #F3F6F8; --surface: #FFFFFF; --surface-2: #EAF0F4; --ink: #16202B; --ink-muted: #5B6B78;
+    --accent: #E2572B; --accent-contrast: #FFFFFF; --line: #D7E0E6; --radius: 14px;
+    --font-body: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10171F; --surface: #17212B; --surface-2: #1D2833; --ink: #EAF1F6; --ink-muted: #93A4B2;
+      --accent: #FF7A4D; --accent-contrast: #17212B; --line: #2A3742;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.55; padding: 0 0 40px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 12px; }
+  .hero-top { width: 100%; max-width: 1000px; margin: 0 auto; }
+  .locker-art { display: block; width: 100%; height: auto; }
+  header.hero { padding: 12px 14px 2px; text-align: center; }
+  .page-title { font-size: clamp(19px, 5.4vw, 26px); font-weight: 900; letter-spacing: .04em; margin: 0; }
+  .page-sub { margin: 2px 0 0; font-size: 13px; color: var(--ink-muted); font-weight: 600; }
+  .top-links { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 6px; font-size: 14px; }
+  .top-links a { color: var(--accent); font-weight: 700; text-decoration: none; }
+  .share-btn { font: inherit; font-size: 14px; font-weight: 700; color: var(--accent-contrast); background: var(--accent); border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; min-height: 40px; }
+  .share-msg { font-size: 12px; color: var(--ink-muted); text-align: right; margin: 0 0 2px; overflow-wrap: anywhere; }
+  .share-msg:empty { display: none; }
+
+  /* 絞り込み(スマホで押しやすい大きさ) */
+  .filters { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; }
+  .f-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .f-row[hidden] { display: none; }
+  .f-label { font-size: 12px; color: var(--ink-muted); min-width: 3em; }
+  .f-btn { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 40px; cursor: pointer; }
+  .f-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+  .f-main .f-btn { font-size: 14.5px; padding: 8px 15px; min-height: 44px; }
+  .f-main .f-btn.f-all[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .tools { display: flex; justify-content: flex-end; margin: 0 0 2px; }
+  .open-all { font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 6px 2px; cursor: pointer; min-height: 36px; }
+  .new-badge { display: inline-block; flex-shrink: 0; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .02em; border-radius: 999px; padding: 2px 8px; }
+  footer { max-width: 760px; margin: 20px auto 0; padding: 12px 20px; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 12.5px; text-align: center; }
+  footer a { color: var(--accent); }
+</style>
+<link rel="stylesheet" href="assets/taikai.css?v=20261221b">
+<script src="assets/taikai.js?v=20261221b"></script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-top">
+    <img class="locker-art" src="assets/locker-header-a.svg?v=20261203b" width="1200" height="390" alt="YOKOHAMA Drop のロゴのタオルが掛かったロッカールーム">
+  </div>
+  <h1 class="page-title">Drop の公式試合</h1>
+  <p class="page-sub">これからの大会・試合の結果・動画</p>
+</header>
+
+<div class="wrap">
+  <div class="top-links">
+    <a href="./">← DROP LOCKER ROOM トップへ</a>
+    <button type="button" class="share-btn" id="shareBtn">🔗 この絞り込みで共有</button>
+  </div>
+  <p class="share-msg" id="shareMsg" aria-live="polite"></p>
+
+  <div class="filters" id="filters">
+    <div class="f-row f-main" data-key="k"></div>
+    <div class="f-row" data-key="y"></div>
+    <div class="f-row" data-key="t"></div>
+  </div>
+
+  <main id="list"><p class="gm-none">読み込み中…</p></main>
+</div>
+
+<footer>随時更新 · <a href="./">DROP LOCKER ROOM</a> の「公式試合」と同じ中身です</footer>
+
+<script>
+(async function () {
+  let g;
+  try {
+    const html = await (await fetch("index.html", { cache: "no-cache" })).text();
+    g = taikaiGames({ ...taikaiReadData(html), events: taikaiReadEvents(html) });
+  } catch (e) {
+    document.getElementById("list").innerHTML = '<p class="gm-none">読み込めませんでした。<a href="./">トップ</a>の「公式試合」から見てください。</p>';
+    return;
+  }
+  // 状態: 予定(まだ申し込んでいない: エントリ予定・検討中・空) / エントリー済(エントリ済み) / 結果(終わった大会)
+  const stateOf = (x) => x.kind === "結果" ? "結果" : x.up.status === "エントリ済み" ? "エントリー済" : "予定";
+  const STATES = ["予定", "エントリー済", "結果"], DEF = ["エントリー済", "結果"];
+  const all = [...g.upcoming, ...g.results];
+  const years = [...new Set(all.map(taikaiGameYear))].sort().reverse();
+  const teams = ["Drop", "DropAKY"].filter((t) => all.some((x) => taikaiGameTeams(x).includes(t)));
+
+  // URL から状態を読む
+  const q = new URLSearchParams(location.search);
+  let k = q.has("k") ? q.get("k").split(",").filter((s) => STATES.includes(s)) : null;
+  if (!k && location.hash === "#upcoming") k = ["予定", "エントリー済"];
+  if (!k && location.hash === "#results") k = ["結果"];
+  const st = { k: new Set(k || DEF), y: years.includes(q.get("y")) ? q.get("y") : "", t: teams.includes(q.get("t")) ? q.get("t") : "" };
+  let openAll = false;
+
+  function urlNow() {
+    const p = new URLSearchParams();
+    const ks = STATES.filter((s) => st.k.has(s));
+    if (ks.join() !== DEF.join()) p.set("k", ks.join(","));
+    if (st.y) p.set("y", st.y);
+    if (st.t) p.set("t", st.t);
+    const qs = p.toString().replace(/%2C/g, ",");
+    return location.origin + location.pathname + (qs ? "?" + qs : "");
+  }
+
+  function drawFilters() {
+    const btn = (key, val, txt, on, cls = "") => `<button type="button" class="f-btn ${cls}" data-key="${key}" data-val="${escH(val)}" aria-pressed="${on}">${escH(txt)}</button>`;
+    const rows = {
+      k: btn("k", "*", "すべて", STATES.every((s) => st.k.has(s)), "f-all") + STATES.map((s) => btn("k", s, s, st.k.has(s))).join(""),
+      y: `<span class="f-label">年</span>` + btn("y", "", "すべて", !st.y) + years.map((y) => btn("y", y, y + "年", st.y === y)).join(""),
+      t: `<span class="f-label">チーム</span>` + btn("t", "", "すべて", !st.t) + teams.map((t) => btn("t", t, t, st.t === t)).join(""),
+    };
+    for (const row of document.querySelectorAll(".f-row")) { row.innerHTML = rows[row.dataset.key]; }
+    document.querySelector('.f-row[data-key="y"]').hidden = years.length < 2;
+    document.querySelector('.f-row[data-key="t"]').hidden = teams.length < 2;
+  }
+
+  function draw() {
+    const ok = (x) => st.k.has(stateOf(x)) && (!st.y || taikaiGameYear(x) === st.y) && (!st.t || taikaiGameTeams(x).includes(st.t));
+    const up = g.upcoming.filter(ok), res = g.results.filter(ok);
+    const showUp = st.k.has("予定") || st.k.has("エントリー済"), showRes = st.k.has("結果");
+    const group = (id, title, list, none, open) => `<h2 class="gm-group" id="${id}">${title}<span class="gm-n">${list.length}件</span></h2>` +
+      (list.length ? `<div class="gm-list">${list.map((x) => taikaiGameRow(x, { open })).join("")}</div>` : `<p class="gm-none">${none}</p>`);
+    let h = "";
+    if (showRes && res.some((x) => x.res && x.res.d)) h += `<div class="tools"><button type="button" class="open-all" id="openAll">${openAll ? "結果の詳しい中身を閉じる ▴" : "結果の詳しい中身をすべて開く ▾"}</button></div>`;
+    if (showUp) h += group("upcoming", "これからの大会", up, "当てはまる大会はありません。", true);
+    if (showRes) h += group("results", "試合の結果・動画", res, "当てはまる結果はありません。", openAll);
+    if (!showUp && !showRes) h = '<p class="gm-none">上のボタンで「予定」「エントリー済」「結果」を選んでください。</p>';
+    document.getElementById("list").innerHTML = h;
+    drawFilters();
+  }
+
+  document.getElementById("filters").addEventListener("click", (e) => {
+    const b = e.target.closest(".f-btn");
+    if (!b) return;
+    const key = b.dataset.key, val = b.dataset.val;
+    if (key === "k") {
+      if (val === "*") st.k = new Set(STATES);
+      else if (st.k.has(val)) st.k.delete(val); else st.k.add(val);
+    } else st[key] = val;
+    draw();
+    history.replaceState(null, "", urlNow());
+  });
+  document.getElementById("list").addEventListener("click", (e) => {
+    if (e.target.id !== "openAll") return;
+    openAll = !openAll;
+    for (const d of document.querySelectorAll('#results ~ .gm-list details.gm-more')) d.open = openAll;
+    e.target.textContent = openAll ? "結果の詳しい中身を閉じる ▴" : "結果の詳しい中身をすべて開く ▾";
+  });
+
+  document.getElementById("shareBtn").addEventListener("click", async () => {
+    const url = urlNow(), msg = document.getElementById("shareMsg");
+    try {
+      if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
+      await navigator.clipboard.writeText(url);
+      msg.textContent = "URL をコピーしました: " + url;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      msg.textContent = "この URL を共有してください: " + url;
+    }
+  });
+
+  draw();
+  if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>
