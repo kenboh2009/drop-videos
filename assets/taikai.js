@@ -18,6 +18,15 @@ function evSec(title, html) { return html ? `<h4 class="ev-sec">${title}</h4>${h
 // 試合の結果に出すのはセット数だけ。点数の列(見出しが「点」)は表に出さない(けんの決まり)。
 const isScoreCol = (c) => /^点(数)?$/.test(String(c).trim());
 
+// 出場者の欄(ニックネームだけ)。ゲストの名前は index.html に入れない。人数 ng だけ持つ。けんが載せてよいと言ったら、チームに guests:["名前",…] を足し、SHOW_GUEST_NAMES を true にする。
+function teamNames(t) {
+  const g = t.guests || [], ng = t.ng ?? g.length;
+  let names = (t.members || []).map(escH).join("・");
+  if (SHOW_GUEST_NAMES && g.length) names += "・" + g.map(escH).join("・");
+  else if (ng) names += " + ゲスト" + ng + "名";
+  return names;
+}
+
 // 案内の中身。d = 行の "d"。extra = 行のほかのリンク(要項・対戦表・結果)
 function evBody(d, extra) {
   const place = d.kaijo ? (d.map ? `<a href="${d.map}" target="_blank" rel="noopener">${escH(d.kaijo)}</a>` : escH(d.kaijo)) : "";
@@ -26,11 +35,7 @@ function evBody(d, extra) {
   const links = [...(d.links || [])];
   for (const e of extra || []) if (e[1] && !links.some((l) => linkKey(l[1]) === linkKey(e[1]))) links.push(e);
   const teams = (d.teams || []).map((t) => {
-    // ゲストの名前は index.html に入れない。人数 ng だけ持つ。けんが載せてよいと言ったら、チームに guests:["名前",…] を足し、SHOW_GUEST_NAMES を true にする。
-    const g = t.guests || [], ng = t.ng ?? g.length;
-    let names = (t.members || []).map(escH).join("・");
-    if (SHOW_GUEST_NAMES && g.length) names += "・" + g.map(escH).join("・");
-    else if (ng) names += " + ゲスト" + ng + "名";
+    const names = teamNames(t);
     return `<div class="ev-team"><b>${escH(t.name)}</b>${t.bu ? `<span class="ev-bu">${escH(t.bu)}</span>` : ""}<div>${names}</div>${t.staff ? `<div class="ev-staff">${escH(t.staff)}</div>` : ""}</div>`;
   }).join("");
   const res = (d.res || []).map((x) => {
@@ -174,7 +179,10 @@ function taikaiGameRow(g, opt = {}) {
   const badge = u && u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${escH(u.status)}</span>` : "";
   const stage = u && u.stage ? ` <span class="up-stage">${escH(u.stage)}</span>` : "";
   let sub = "";
-  if (g.kind === "予定" && d) sub = (opt.brief ? [["会場", d.kaijo]] : [["日時", d.nichiji], ["会場", d.kaijo], ["申込", d.moshi]]).filter((x) => x[1]).map((x) => `<span class="gm-line"><b>${x[0]}</b> ${escH(x[1])}</span>`).join("");
+  // エントリー済の行は、閉じていても日時・会場・メンバーを出す(2026-12-21 けん)。予定(検討中・未定)の行は日付・印・大会名だけ
+  const entered = g.kind === "予定" && u.status === "エントリ済み";
+  if (entered && d) sub = [["日時", d.nichiji && escH(d.nichiji)], ["会場", d.kaijo && escH(d.kaijo)]].filter((x) => x[1]).map((x) => `<span class="gm-line"><b>${x[0]}</b> ${x[1]}</span>`).join("") +
+    (d.teams || []).map((t) => `<span class="gm-line gm-team"><b>${escH(t.name)}${t.bu ? `<span class="ev-bu">${escH(t.bu)}</span>` : ""}</b> ${teamNames(t)}</span>`).join("");
   else if (r) sub = `<span class="gm-sum">${escH(r.summary)}</span>`;
   const chips = [];
   if (e && e.video) chips.push(tkChip("YouTube", e.video, "video"));
@@ -185,16 +193,32 @@ function taikaiGameRow(g, opt = {}) {
   if (resUrl) chips.push(tkChip("結果", resUrl, "doc"));
   const extra = u ? [["要項", u.url], ["対戦表", u.kumiawase], ["結果", u.result]].filter((x) => x[1]) : (r && r.result ? [["結果", r.result]] : []);
   const more = d ? `<details class="ev gm-more"${opt.open ? " open" : ""}><summary><span class="ev-more">${g.kind === "予定" ? "案内" : "出場者・対戦・資料"}</span></summary>${evBody(d, extra)}</details>` : "";
-  return `
-    <div class="gm${r && r.skip ? " gm-skip" : ""}" data-kind="${g.kind}">
+  const thumb = e || r ? `<img class="gm-thumb" src="${(e && e.thumb) || "assets/drop-icon.jpg"}" alt="" loading="lazy">` : "";
+  const head = (tail) => `
       <div class="gm-head">
-        ${e || r ? `<img class="gm-thumb" src="${(e && e.thumb) || "assets/drop-icon.jpg"}" alt="" loading="lazy">` : ""}
+        ${thumb}
         <div class="gm-text">
-          <div class="gm-top"><span class="gm-date">${escH(when)}</span>${badge}${taikaiGameNew(g) ? `<span class="new-badge">NEW!</span>` : ""}</div>
+          <div class="gm-top"><span class="gm-date">${escH(when)}</span>${badge}${taikaiGameNew(g) ? `<span class="new-badge">NEW!</span>` : ""}${tail || ""}</div>
           <div class="gm-title">${escH(title)}${stage}</div>
           ${sub}
         </div>
-      </div>
+      </div>`;
+  // これからの大会は、閉じた1〜2行(日付・状態・大会名)だけ。行のどこを押しても開いて、日時・会場・申込・要項・案内が出る(2026-12-21 けん)
+  if (g.kind === "予定") {
+    // 開いたら: 要項などのボタンと案内(エントリー済は、閉じた行に出している日時・会場・メンバーを除く)
+    const dd = d && entered ? { ...d, nichiji: "", kaijo: "", teams: [] } : d;
+    const body = (chips.length ? `<div class="gm-links">${chips.join("")}</div>` : "") + (dd ? evBody(dd, extra) : "");
+    if (!body) return `
+    <div class="gm gm-up" data-kind="予定">${head()}
+    </div>`;
+    return `
+    <details class="gm gm-up" data-kind="予定">
+      <summary>${head(`<span class="gm-open">${d ? "案内" : "要項"}</span>`)}</summary>
+      <div class="gm-body">${body}</div>
+    </details>`;
+  }
+  return `
+    <div class="gm${r && r.skip ? " gm-skip" : ""}" data-kind="${g.kind}">${head()}
       ${chips.length ? `<div class="gm-links">${chips.join("")}</div>` : ""}
       ${more}
     </div>`;

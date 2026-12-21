@@ -662,8 +662,8 @@
   .tk-more > summary { align-self: center; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
   .tk-more[open] > summary { margin-bottom: 2px; }
 </style>
-<link rel="stylesheet" href="assets/taikai.css?v=20261221c">
-<script src="assets/taikai.js?v=20261221c"></script>
+<link rel="stylesheet" href="assets/taikai.css?v=20261221d">
+<script src="assets/taikai.js?v=20261221d"></script>
 </head>
 <body>
 
@@ -990,7 +990,7 @@
     const pick = (l) => l.filter((x) => activeKinds.has(taikaiGameState(x)) && (activeYear === "all" || taikaiGameYear(x) === activeYear));
     const up = pick(g.upcoming), res = pick(g.results);
     const group = (id, hash, title, list, none) => `<h3 class="gm-group" id="${id}">${title}<span class="gm-n">${list.length}件</span></h3>` +
-      (list.length ? `<div class="gm-list">${list.map((x) => taikaiGameRow(x, { brief: true })).join("")}</div>` : `<p class="gm-none">${none}</p>`);
+      (list.length ? `<div class="gm-list">${list.map((x) => taikaiGameRow(x)).join("")}</div>` : `<p class="gm-none">${none}</p>`);
     const showUp = activeKinds.has("予定") || activeKinds.has("エントリー済"), showRes = activeKinds.has("結果");
     return `<div class="tn-share"><a href="tournaments.html">🔗 公式試合のページを開く(予定・結果で絞り込んで URL で共有できます)</a></div>` + filterBar(g) +
       (showUp ? group("fold-upcoming", "#upcoming", "これからの大会", up, "当てはまる予定はありません。") : "") +
