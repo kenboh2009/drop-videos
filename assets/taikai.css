@@ -96,3 +96,10 @@
   .gm-share { color: var(--accent); }
   .gm-share svg { color: var(--accent); }
   .gm-focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  /* 「この大会のリンク」のアイコンのボタン(押しやすい 36px の丸) */
+  button.gm-share { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; min-width: 36px; padding: 0; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  button.gm-share svg { width: 18px; height: 18px; color: var(--accent); }
+  button.gm-share:hover { background: var(--surface-2); }
+  button.gm-share.gm-copied { background: var(--accent); }
+  button.gm-share.gm-copied svg { color: var(--accent-contrast); }
+  .gm-up .gm-top .gm-share { margin-left: 6px; }

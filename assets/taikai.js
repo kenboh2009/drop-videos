@@ -190,17 +190,17 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest && e.target.closest(".gm-share");
   if (!b) return;
   e.preventDefault(); e.stopPropagation();
-  const url = taikaiLinkOf(b.dataset.id), label = b.querySelector("span");
+  const url = taikaiLinkOf(b.dataset.id);
   const mobile = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   try {
     if (mobile && navigator.share) { await navigator.share({ title: b.dataset.title, url }); return; }
     await navigator.clipboard.writeText(url);
-    label.textContent = "URL をコピーしました";
+    b.classList.add("gm-copied"); b.title = "URL をコピーしました";
   } catch (err) {
     if (err && err.name === "AbortError") return;
     window.prompt("この URL をコピーしてください", url);
   }
-  setTimeout(() => { label.textContent = "この大会のリンク"; }, 2500);
+  setTimeout(() => { b.classList.remove("gm-copied"); b.title = "この大会のリンク"; }, 2500);
 });
 const taikaiGameYear = (g) => (g.date || (g.month || "").replace("/", "-")).slice(0, 4);
 function taikaiGameTeams(g) {
@@ -228,7 +228,8 @@ function taikaiGameRow(g, opt = {}) {
   if (u && u.kumiawase) chips.push(tkChip("対戦表", u.kumiawase, "doc"));
   const resUrl = (u && u.result) || (r && r.result);
   if (resUrl) chips.push(tkChip("結果", resUrl, "doc"));
-  const share = g.id ? `<button type="button" class="gm-chip gm-share" data-id="${g.id}" data-title="${escH(title)}">${TK_ICON.link}<span>この大会のリンク</span></button>` : "";
+  // 「この大会のリンク」はアイコンのボタン(閉じた行でも見える。押しても行は開き閉じしない: 上の click で preventDefault)
+  const share = g.id ? `<button type="button" class="gm-share" data-id="${g.id}" data-title="${escH(title)}" title="この大会のリンク" aria-label="この大会のリンク">${TK_ICON.link}</button>` : "";
   const extra = u ? [["要項", u.url], ["対戦表", u.kumiawase], ["結果", u.result]].filter((x) => x[1]) : (r && r.result ? [["結果", r.result]] : []);
   const more = d ? `<details class="ev gm-more"${opt.open ? " open" : ""}><summary><span class="ev-more">${g.kind === "予定" ? "案内" : "出場者・対戦・資料"}</span></summary>${evBody(d, extra)}</details>` : "";
   const thumb = e || r ? `<img class="gm-thumb" src="${(e && e.thumb) || "assets/drop-icon.jpg"}" alt="" loading="lazy">` : "";
@@ -244,10 +245,10 @@ function taikaiGameRow(g, opt = {}) {
   // これからの大会は、閉じた1〜2行(日付・状態・大会名)だけ。行のどこを押しても開いて、日時・会場・申込・要項・案内が出る(2026-12-21 けん)
   if (g.kind === "予定") {
     // 開いたら: 段階・要項などのボタン・案内(日時・会場・申込・出場者)
-    const body = (u.stage ? `<div class="gm-line">${escH(u.stage)}</div>` : "") + `<div class="gm-links">${chips.join("")}${share}</div>` + (d ? evBody(d, extra) : "");
+    const body = (u.stage ? `<div class="gm-line">${escH(u.stage)}</div>` : "") + (chips.length ? `<div class="gm-links">${chips.join("")}</div>` : "") + (d ? evBody(d, extra) : "");
     return `
     <details class="gm gm-up" id="${g.id}" data-kind="予定">
-      <summary>${head(`<span class="gm-open">案内</span>`)}</summary>
+      <summary>${head(`<span class="gm-open">案内</span>${share}`)}</summary>
       <div class="gm-body">${body}</div>
     </details>`;
   }
