@@ -68,8 +68,8 @@
   footer { max-width: 760px; margin: 20px auto 0; padding: 12px 20px; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 12.5px; text-align: center; }
   footer a { color: var(--accent); }
 </style>
-<link rel="stylesheet" href="assets/taikai.css?v=20261221e">
-<script src="assets/taikai.js?v=20261221e"></script>
+<link rel="stylesheet" href="assets/taikai.css?v=20261221f">
+<script src="assets/taikai.js?v=20261221f"></script>
 </head>
 <body>
 
@@ -123,6 +123,13 @@
   if (!k && location.hash === "#results") k = ["結果"];
   const st = { k: new Set(k || DEF), y: years.includes(q.get("y")) ? q.get("y") : "", t: teams.includes(q.get("t")) ? q.get("t") : "" };
   let openAll = false;
+  // #t-20270207 などで開いたとき: その大会が隠れないよう絞り込みをゆるめる
+  const target = /^#t-/.test(location.hash) ? all.find((x) => "#" + x.id === decodeURIComponent(location.hash)) : null;
+  if (target) {
+    st.k.add(stateOf(target));
+    if (st.y && taikaiGameYear(target) !== st.y) st.y = "";
+    if (st.t && !taikaiGameTeams(target).includes(st.t)) st.t = "";
+  }
 
   function urlNow() {
     const p = new URLSearchParams();
@@ -192,7 +199,15 @@
   });
 
   draw();
-  if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
+  if (target) {
+    const el = document.getElementById(target.id);
+    if (el) {
+      if (el.tagName === "DETAILS") el.open = true;
+      const m = el.querySelector("details.gm-more"); if (m) m.open = true;
+      el.classList.add("gm-focus");
+      el.scrollIntoView({ block: "start" });
+    }
+  } else if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
 })();
 </script>
 </body>
