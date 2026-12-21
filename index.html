@@ -662,8 +662,8 @@
   .tk-more > summary { align-self: center; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
   .tk-more[open] > summary { margin-bottom: 2px; }
 </style>
-<link rel="stylesheet" href="assets/taikai.css?v=20261221b">
-<script src="assets/taikai.js?v=20261221b"></script>
+<link rel="stylesheet" href="assets/taikai.css?v=20261221c">
+<script src="assets/taikai.js?v=20261221c"></script>
 </head>
 <body>
 
@@ -969,6 +969,8 @@
   // 公式試合 = events(動画・写真)・upcoming(これからの大会)・pastResults(試合の結果)を大会の日付でつないだもの(2026-12-21 けん)。
   // 描き方は assets/taikai.js(専用ページ tournaments.html と共通)。年の絞り込みは「これから」「これまで」の両方にかかる。
   let activeYear = "all";
+  // 状態の切り替え(専用ページと同じ。複数選び・初めは エントリー済 と 結果。2026-12-21 けん)
+  const activeKinds = new Set(TAIKAI_STATES_DEF);
   const gamesNow = () => taikaiGames({ upcoming, pastResults, events });
 
   function filterBar(g) {
@@ -977,19 +979,23 @@
     const btn = (value, label) =>
       `<button type="button" class="filter-btn" data-year="${value}" aria-pressed="${activeYear === value}">${label}</button>`;
     const buttons = [btn("all", "すべて"), ...years.map((y) => btn(y, y))].join("");
-    const shown = activeYear === "all" ? all.length : all.filter((x) => taikaiGameYear(x) === activeYear).length;
-    return `<div class="filter-bar">${buttons}<span class="filter-count">${shown}件</span></div>`;
+    const shown = all.filter((x) => activeKinds.has(taikaiGameState(x)) && (activeYear === "all" || taikaiGameYear(x) === activeYear)).length;
+    const kbtn = (value, label, on) => `<button type="button" class="filter-btn" data-kind="${value}" aria-pressed="${on}">${label}</button>`;
+    const kinds = kbtn("*", "すべて", TAIKAI_STATES.every((k) => activeKinds.has(k))) + TAIKAI_STATES.map((k) => kbtn(k, k, activeKinds.has(k))).join("");
+    return `<div class="filter-bar">${kinds}</div><div class="filter-bar">${buttons}<span class="filter-count">${shown}件</span></div>`;
   }
 
   function eventsInner() {
     const g = gamesNow();
-    const pick = (l) => activeYear === "all" ? l : l.filter((x) => taikaiGameYear(x) === activeYear);
+    const pick = (l) => l.filter((x) => activeKinds.has(taikaiGameState(x)) && (activeYear === "all" || taikaiGameYear(x) === activeYear));
     const up = pick(g.upcoming), res = pick(g.results);
     const group = (id, hash, title, list, none) => `<h3 class="gm-group" id="${id}">${title}<span class="gm-n">${list.length}件</span></h3>` +
-      (list.length ? `<div class="gm-list">${list.map((x) => taikaiGameRow(x)).join("")}</div>` : `<p class="gm-none">${none}</p>`);
+      (list.length ? `<div class="gm-list">${list.map((x) => taikaiGameRow(x, { brief: true })).join("")}</div>` : `<p class="gm-none">${none}</p>`);
+    const showUp = activeKinds.has("予定") || activeKinds.has("エントリー済"), showRes = activeKinds.has("結果");
     return `<div class="tn-share"><a href="tournaments.html">🔗 公式試合のページを開く(予定・結果で絞り込んで URL で共有できます)</a></div>` + filterBar(g) +
-      group("fold-upcoming", "#upcoming", "これからの大会", up, "この年の予定はありません。") +
-      group("fold-results", "#results", "試合の結果・動画", res, "この年の記録はまだありません。");
+      (showUp ? group("fold-upcoming", "#upcoming", "これからの大会", up, "当てはまる予定はありません。") : "") +
+      (showRes ? group("fold-results", "#results", "試合の結果・動画", res, "当てはまる記録はありません。") : "") +
+      (!showUp && !showRes ? `<p class="gm-none">上のボタンで「予定」「エントリー済」「結果」を選んでください。</p>` : "");
   }
   function eventsCount() {
     const g = gamesNow();
@@ -1191,7 +1197,11 @@
   document.getElementById("app").addEventListener("click", (e) => {
     const btn = e.target.closest(".filter-btn");
     if (!btn) return;
-    activeYear = btn.dataset.year;
+    if (btn.dataset.kind) {
+      const k = btn.dataset.kind;
+      if (k === "*") TAIKAI_STATES.forEach((x) => activeKinds.add(x));
+      else if (activeKinds.has(k)) activeKinds.delete(k); else activeKinds.add(k);
+    } else activeYear = btn.dataset.year;
     // 全体を描き直すと「Drop!練習」の開閉が閉じてしまうので、この節だけ入れ替える。
     document.getElementById("events-body").innerHTML = eventsInner();
   });

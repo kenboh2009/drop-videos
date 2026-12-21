@@ -174,7 +174,7 @@ function taikaiGameRow(g, opt = {}) {
   const badge = u && u.status ? `<span class="up-badge up-${u.status === "エントリ済み" ? "done" : u.status === "エントリ予定" ? "plan" : "think"}">${escH(u.status)}</span>` : "";
   const stage = u && u.stage ? ` <span class="up-stage">${escH(u.stage)}</span>` : "";
   let sub = "";
-  if (g.kind === "予定" && d) sub = [["日時", d.nichiji], ["会場", d.kaijo], ["申込", d.moshi]].filter((x) => x[1]).map((x) => `<span class="gm-line"><b>${x[0]}</b> ${escH(x[1])}</span>`).join("");
+  if (g.kind === "予定" && d) sub = (opt.brief ? [["会場", d.kaijo]] : [["日時", d.nichiji], ["会場", d.kaijo], ["申込", d.moshi]]).filter((x) => x[1]).map((x) => `<span class="gm-line"><b>${x[0]}</b> ${escH(x[1])}</span>`).join("");
   else if (r) sub = `<span class="gm-sum">${escH(r.summary)}</span>`;
   const chips = [];
   if (e && e.video) chips.push(tkChip("YouTube", e.video, "video"));
@@ -207,3 +207,7 @@ function taikaiReadEvents(html) {
   if (a < 0 || b < 0) throw new Error("events が見つからない");
   return Function('"use strict"; return ' + html.slice(a + "const events = ".length, b + 4))();
 }
+
+// 状態: 予定(まだ申し込んでいない: エントリ予定・検討中・空) / エントリー済(エントリ済み) / 結果(終わった大会)
+const TAIKAI_STATES = ["予定", "エントリー済", "結果"], TAIKAI_STATES_DEF = ["エントリー済", "結果"];
+const taikaiGameState = (g) => g.kind === "結果" ? "結果" : g.up.status === "エントリ済み" ? "エントリー済" : "予定";
