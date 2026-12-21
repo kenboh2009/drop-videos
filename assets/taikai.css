@@ -120,3 +120,8 @@
     summary.gm-row1 .gm-share { width: 34px; height: 34px; min-width: 34px; }
   }
   @media (max-width: 420px) { summary.gm-row1 { gap: 4px; } details.gm-up { padding: 7px 7px; } summary.gm-row1 .gm-open { margin-right: 2px; } }
+  @media (max-width: 420px) {
+    summary.gm-row1 .gm-title { font-size: 14px; }
+    summary.gm-row1 .gm-date { font-size: 11.5px; padding: 2px 5px; }
+    summary.gm-row1 .up-badge { font-size: 11px; padding: 1px 5px; }
+  }
