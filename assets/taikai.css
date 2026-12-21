@@ -119,3 +119,4 @@
     summary.gm-row1 .gm-open { font-size: 12px; }
     summary.gm-row1 .gm-share { width: 34px; height: 34px; min-width: 34px; }
   }
+  @media (max-width: 420px) { summary.gm-row1 { gap: 4px; } details.gm-up { padding: 7px 7px; } summary.gm-row1 .gm-open { margin-right: 2px; } }
