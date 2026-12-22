@@ -665,6 +665,31 @@
   summary .chip.fold-yt { flex-shrink: 0; margin-left: auto; }
   summary .chip.fold-yt + .practice-hint { margin-left: 8px; }
   @media (max-width: 480px) { summary .chip.fold-yt + .practice-hint + .caret { margin-left: 4px; } }
+
+  /* ===== 最新ニュース(2026-12-23 けん)。NEW! の付いた項目へ飛ぶ入口 ===== */
+  .news-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .news-row, .news-more {
+    width: 100%; min-height: 42px; padding: 7px 12px;
+    font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer;
+  }
+  .news-row { display: flex; align-items: center; gap: 8px; text-align: left; }
+  .news-row[hidden] { display: none; }
+  .news-row + .news-row, .news-more { border-top: 1px solid var(--line); }
+  .news-row:hover, .news-more:hover { background: var(--surface-2); }
+  .news-row:focus-visible, .news-more:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius); }
+  .news-date { flex: 0 0 38px; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .news-text { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; word-break: auto-phrase; }
+  .news-row .caret { margin-left: 0; }
+  .news-row .caret svg { width: 14px; height: 14px; }
+  .news-more { font-size: 12.5px; font-weight: 700; color: var(--accent); text-align: center; }
+  /* 飛んだ先の行を少しの間だけ目立たせる。枠は overflow:hidden で切れるので内側に描く */
+  .news-hit { position: relative; outline: none; }
+  .news-hit::after {
+    content: ""; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
+    box-shadow: inset 0 0 0 3px var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
+    animation: news-hit 3.2s ease-out forwards;
+  }
+  @keyframes news-hit { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 </style>
 <link rel="stylesheet" href="assets/taikai.css?v=20261221k">
 <script src="assets/taikai.js?v=20261221k"></script>
@@ -876,12 +901,10 @@
     const thumbSrc = item.thumb || fallbackThumb;
     // 追加から7日たったら「NEW!」を消す。練習の一覧と同じ数え方(日付で数える)。
     // 2026-09-22、けんぼうの依頼で 大会・試合記録 のカードにも出すようにした。
-    const 今日0時C = new Date(); 今日0時C.setHours(0, 0, 0, 0);
-    const 経過日C = item.addedAt
-      ? Math.floor((今日0時C - new Date(item.addedAt + "T00:00:00")) / 86400000) : 999;
-    const newBadgeC = (item.addedAt && 経過日C < 7) ? `<span class="new-badge">NEW!</span>` : "";
+    // 判定は assets/taikai.js の tkIsNew の1か所(最新ニュースも同じ)。
+    const newBadgeC = tkIsNew(item.addedAt) ? `<span class="new-badge">NEW!</span>` : "";
     return `
-      <div class="card">
+      <div class="card"${newsAnchor("ever", evergreen, item)}>
         <div class="card-main">
           <img class="thumb" src="${thumbSrc}" alt="" loading="lazy">
           <div class="card-text">
@@ -919,12 +942,9 @@
     // 追加から7日たったら「NEW!」を消す。addedAt が無い(=昔から登録済みの)行には出さない。
     // **時刻ではなく日付で数える。**時刻まで含めると「7日目なのにまだ出ている」
     // ということが起きる(2026-08-30、けんぼうから「1週間前のものは削除で」と指摘)。
-    const 今日0時 = new Date(); 今日0時.setHours(0, 0, 0, 0);
-    const 経過日 = d.addedAt ? Math.floor((今日0時 - new Date(d.addedAt + "T00:00:00")) / 86400000) : 999;
-    const isNew = Boolean(d.addedAt) && 経過日 < 7;
-    const newBadge = isNew ? `<span class="new-badge">NEW!</span>` : "";
+    const newBadge = tkIsNew(d.addedAt) ? `<span class="new-badge">NEW!</span>` : "";
     return `
-      <div class="day">
+      <div class="day"${newsAnchor("practice", practiceDays, d)}>
         <div class="day-text">
           ${thumb}
           <span class="card-date">${d.date}</span>
@@ -940,8 +960,7 @@
   // 全部の節を「押すと開く」にそろえる(2026-11-30 けん)。閉じていても、中身の数と
   // 新しい物があること(NEW!)が見出しで分かるようにする。
   function hasNew(items) {
-    const 今日0時 = new Date(); 今日0時.setHours(0, 0, 0, 0);
-    return items.some((i) => i.addedAt && Math.floor((今日0時 - new Date(i.addedAt + "T00:00:00")) / 86400000) < 7);
+    return items.some((i) => tkIsNew(i.addedAt));
   }
   // headExtra: 見出しの行に置くボタン(「Drop!練習」の YouTube 再生リストなど)。押してもリンクが開くだけで、枠は開き閉じしない
   function fold(id, thumbSrc, title, countText, items, inner, headExtra = "") {
@@ -1020,15 +1039,13 @@
   ];
 
   function mvpCard(m) {
-    const 今日0時 = new Date(); 今日0時.setHours(0, 0, 0, 0);
-    const 経過日 = m.addedAt ? Math.floor((今日0時 - new Date(m.addedAt + "T00:00:00")) / 86400000) : 999;
-    const badge = (m.addedAt && 経過日 < 7) ? `<span class="new-badge">NEW!</span>` : "";
+    const badge = tkIsNew(m.addedAt) ? `<span class="new-badge">NEW!</span>` : "";
     const body = m.name
       ? `<span class="card-title">${m.title} ${m.name}</span><span class="mvp-rank">${m.rank || ""}</span>`
       : `<span class="card-title">${m.title}</span><span class="mvp-pending">${m.pending || ""}</span>`;
     const links = m.video ? chip("超ファインプレー", m.video, "video") : "";
     return `
-      <div class="card mvp-card">
+      <div class="card mvp-card"${newsAnchor("mvp", [...mvpMonthly, ...mvpAnnual], m)}>
         <div class="card-main">
           <img class="thumb" src="${fallbackThumb}" alt="" loading="lazy">
           <div class="card-text">
@@ -1060,7 +1077,7 @@
     // 中身が1件で YouTube だけの節は、開かずにそのままリンクにする。増えたら自動で開く形に戻る。
     if (!extra && items.length === 1 && items[0].video && !items[0].photo) {
       return `
-        <a class="practice fold-link" href="${items[0].video}" target="_blank" rel="noopener">
+        <a class="practice fold-link"${newsAnchor("ever", evergreen, items[0])} href="${items[0].video}" target="_blank" rel="noopener">
           <img class="thumb" src="${ytThumb(items[0])}" alt="" loading="lazy">
           <span class="practice-title">${title}</span>
           ${hasNew(items) ? `<span class="new-badge">NEW!</span>` : ""}
@@ -1176,7 +1193,7 @@
   ];
   function rulebookBlock() {
     const body = rulebooks.map((r) => `
-      <div class="nr-item"><div class="nr-text"><div class="ev-links">${evLink([r.title, r.url])}</div><div>${escH(r.note)}</div></div></div>`).join("");
+      <div class="nr-item"${newsAnchor("rule", rulebooks, r)}><div class="nr-text"><div class="ev-links">${evLink([r.title, r.url])}</div><div>${escH(r.note)}</div></div></div>`).join("");
     return fold("fold-rulebook", fallbackThumb, "ルールブック", rulebooks.length + "件", rulebooks, `<div class="ev-body">${body}</div>`);
   }
 
@@ -1186,8 +1203,87 @@
     return fold("fold-organizers", fallbackThumb, "主催者の大会ページ", organizers.length + "件", [], `<div class="ev-body">${body}</div>`);
   }
 
+  // --- 最新ニュース(2026-12-23 けん) ---
+  // NEW! の付く項目を、上のデータから自動で集めて新しい順に並べる。**ここに手で書き足さない**(データの行に addedAt を付ければ出る。7日で消える)。
+  // 押すと、その行の折りたたみを開いて、そこまで動く。飛び先の印: 公式試合は行の id(t-YYYYMMDD)、ほかは newsAnchor の id。
+  function newsAnchor(kind, list, item) { return ` id="news-${kind}-${list.indexOf(item)}"`; }
+  const newsMedia = (i) => [i.video && "動画", i.photo && "写真"].filter(Boolean).join("・");
+
+  function newsItems() {
+    const out = [];
+    const add = (addedAt, text, target, state = "") => { if (tkIsNew(addedAt)) out.push({ addedAt, text, target, state }); };
+    const g = gamesNow();
+    [...g.results, ...g.upcoming].forEach((x) => {
+      const name = taikaiShortName(tkTitleOf(x));
+      add((x.ev && x.ev.addedAt) || (x.up && x.up.addedAt),
+        x.kind === "予定" ? "大会の予定: " + name : name + "の" + (newsMedia(x.ev || {}) || "記録"), x.id, taikaiGameState(x));
+    });
+    evergreen.forEach((i, n) => add(i.addedAt, i.title.replace(/^Drop!?/, "") + (!i.video || i.video.includes("list=") ? "に新しい" + (newsMedia(i) || "記録") : ""), "news-ever-" + n)); // 動画1本だけの行は題だけ
+    practiceDays.forEach((d, n) => {
+      const what = d.videos.length ? "動画" : d.review ? "講評" : d.analysis ? "分析動画" : "";
+      if (what) add(d.addedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + what, "news-practice-" + n);
+    });
+    // 受賞者の決まっていない予約枠(選考中)は、ニュースにしない
+    [...mvpMonthly, ...mvpAnnual].forEach((m, n) => { if (m.name) add(m.addedAt, m.month + " " + m.title + " " + m.name, "news-mvp-" + n); });
+    rulebooks.forEach((r, n) => add(r.addedAt, r.title, "news-rule-" + n));
+    return out.sort((a, b) => b.addedAt.localeCompare(a.addedAt));
+  }
+  const newsDate = (s) => { const p = s.split(/[-/]/); return Number(p[1]) + "/" + Number(p[2]); };
+
+  function newsBlock() {
+    const items = newsItems();
+    if (!items.length) return "";
+    // 4件までは全部。5件からは3件だけ見せて、残りは「もっと見る」
+    const show = items.length <= 4 ? items.length : 3;
+    return `<section class="news" aria-label="最新ニュース">
+        <h2 class="group-title">最新ニュース</h2>
+        <div class="news-list">${items.map((i, n) => `
+          <button type="button" class="news-row" data-target="${i.target}" data-state="${i.state}"${n >= show ? " hidden" : ""}>
+            <span class="news-date">${newsDate(i.addedAt)}</span>
+            <span class="news-text">${escH(i.text)}</span>
+            <span class="new-badge">NEW!</span>
+            <span class="caret">${iconCaret}</span>
+          </button>`).join("")}
+          ${items.length > show ? `<button type="button" class="news-more" data-show="${show}" aria-expanded="false">もっと見る(あと${items.length - show}件)</button>` : ""}
+        </div>
+      </section>`;
+  }
+
+  function newsGo(row) {
+    // 公式試合の行は、上のボタンの絞り込みで隠れていることがある。そのときは、その状態を選び直す
+    if (row.dataset.state && !document.getElementById(row.dataset.target)) {
+      activeKinds.add(row.dataset.state); activeYear = "all";
+      document.getElementById("events-body").innerHTML = eventsInner();
+    }
+    const el = document.getElementById(row.dataset.target);
+    if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    document.querySelectorAll(".news-hit").forEach((x) => x.classList.remove("news-hit"));
+    void el.offsetWidth; // 同じ行を続けて押しても、目立たせ直す
+    el.classList.add("news-hit");
+    setTimeout(() => el.classList.remove("news-hit"), 3300);
+    if (!el.matches("a, details")) el.tabIndex = -1;
+    (el.matches("details") ? el.querySelector("summary") : el).focus({ preventScroll: true });
+    el.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: el.offsetHeight > innerHeight * 0.8 ? "start" : "center"
+    });
+  }
+
+  document.getElementById("app").addEventListener("click", (e) => {
+    const row = e.target.closest(".news-row");
+    if (row) return newsGo(row);
+    const more = e.target.closest(".news-more");
+    if (!more) return;
+    const rows = [...document.querySelectorAll(".news-row")], open = more.getAttribute("aria-expanded") !== "true", show = Number(more.dataset.show);
+    rows.forEach((r, n) => { r.hidden = !open && n >= show; });
+    more.setAttribute("aria-expanded", open);
+    more.textContent = open ? "閉じる" : `もっと見る(あと${rows.length - show}件)`;
+  });
+
   function render() {
     document.getElementById("app").innerHTML = `
+      ${newsBlock()}
       <section>${practiceBlock()}</section>
       <section>${mvpBlock()}</section>
       <section>${fold("fold-events", [...events].sort((a, b) => b.date.localeCompare(a.date))[0].thumb || fallbackThumb, "公式試合", eventsCount(), [...events, ...upcomingLeft()],
