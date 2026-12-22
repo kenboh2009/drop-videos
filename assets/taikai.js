@@ -215,7 +215,8 @@ function taikaiGameTeams(g) {
   if (g.ev && /AKY/i.test(g.ev.title)) s.add("DropAKY");
   return [...s];
 }
-const taikaiGameNew = (g) => tkIsNew((g.ev && g.ev.addedAt) || (g.up && g.up.addedAt));
+// 動画・写真を足した日(addedAt)か、ファインプレー集を足した日(fineAddedAt)が7日以内なら NEW!
+const taikaiGameNew = (g) => tkIsNew((g.ev && g.ev.addedAt) || (g.up && g.up.addedAt)) || tkIsNew(g.ev && g.ev.fineAddedAt);
 
 // 1行の HTML。opt.open = true なら案内を最初から開いておく
 function taikaiGameRow(g, opt = {}) {
