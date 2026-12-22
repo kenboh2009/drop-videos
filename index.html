@@ -679,6 +679,7 @@
   .news-row:focus-visible, .news-more:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius); }
   .news-date { flex: 0 0 36px; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
   .news-text { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; word-break: auto-phrase; }
+  .news .group-title { align-items: center; gap: 8px; }
   a.news-row { text-decoration: none; }
   .news-row .practice-hint { margin-left: 0; }
   .news-row .caret { margin-left: 0; flex: 0 0 18px; }
@@ -695,7 +696,7 @@
   @keyframes news-hit { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 </style>
 <link rel="stylesheet" href="assets/taikai.css?v=20261221k">
-<script src="assets/taikai.js?v=20261223a"></script>
+<script src="assets/taikai.js?v=20261223b"></script>
 </head>
 <body>
 
@@ -858,13 +859,15 @@
   ];
 
   // 大会の行。addedAt = 試合の動画・写真を足した日。
-  // ファインプレー集ができたら、その大会の行に fineVideo(YouTube の動画ID)と fineAddedAt(足した日)を足す。**addedAt は書き換えない**
-  //   例: { date: "2026/12/20", title: "○○杯", video: …, addedAt: "2026-12-21", fineVideo: "fSEgGTdVC7Q", fineAddedAt: "2026-12-23" }
-  //   → 最新ニュースに「12/23 ○○杯 ファインプレー集」が出て、押すとその動画が開く。行にも NEW! が付く。
+  // ファインプレー集ができたら、その大会の行に fine を足す。**addedAt は書き換えない**
+  //   例: { date: "2026/12/20", title: "○○杯", video: …, addedAt: "2026-12-21", fine: [["○○杯 DropF ファインプレー", "fSEgGTdVC7Q", "2026-12-23"]] }
+  //   中身は [ニュースの題(チーム・部門名も入れる。"" なら「大会名 ファインプレー集」), YouTube の動画ID, 足した日]。
+  //   題はスマホ(幅360)で1行に収まる長さに(けん 12/23。「Luna杯 DropF ファインプレー」くらいまで)。
+  //   同じ大会の2本目(DropAKY など)は、fine の中に [ … ] をもう1つ足す(ニュースは別々の行になる)。押すとその動画が開き、大会の行にも NEW! が付く。
   //   上の「Drop公式試合ファインプレー集」の latestVideo・addedAt も今までどおり直す(同じ動画なら、ニュースには二重に出ない)。
   const events = [
-    { date: "2026/12/20", title: "Lunaクリスマス杯", video: "https://www.youtube.com/playlist?list=PLDwEsxcxwdd0", photo: "https://photos.app.goo.gl/XSJPqqMgLjcRe8B67", thumb: "thumbs/ev-e-20261220.jpg", addedAt: "2026-12-21", fineVideo: "fSEgGTdVC7Q", fineAddedAt: "2026-12-23" },
-    { date: "2026/12/12", title: "緑区ソフバ交流大会", video: "https://www.youtube.com/playlist?list=PLcvPqZLr_dXU", photo: "https://photos.app.goo.gl/oubeNHr1XAGTNBiS8", thumb: "thumbs/ev-e-20261212.jpg", addedAt: "2026-12-12", fineVideo: "A4PjMmgMoAk", fineAddedAt: "2026-12-18" },
+    { date: "2026/12/20", title: "Lunaクリスマス杯", video: "https://www.youtube.com/playlist?list=PLDwEsxcxwdd0", photo: "https://photos.app.goo.gl/XSJPqqMgLjcRe8B67", thumb: "thumbs/ev-e-20261220.jpg", addedAt: "2026-12-21", fine: [["Luna杯 DropF ファインプレー", "fSEgGTdVC7Q", "2026-12-23"]] },
+    { date: "2026/12/12", title: "緑区ソフバ交流大会", video: "https://www.youtube.com/playlist?list=PLcvPqZLr_dXU", photo: "https://photos.app.goo.gl/oubeNHr1XAGTNBiS8", thumb: "thumbs/ev-e-20261212.jpg", addedAt: "2026-12-12", fine: [["", "A4PjMmgMoAk", "2026-12-18"]] },
     { date: "2026/11/23", title: "町田市親睦ソフバ大会", video: "https://www.youtube.com/playlist?list=PLA1Tk75-ywuc", photo: "https://photos.app.goo.gl/aE4wcViS2LMg5F558", thumb: "thumbs/ev-e-20261123.jpg", addedAt: "2026-11-26" },
     { date: "2026/11/01", title: "厚木市ソフトバレーボール秋季大会", video: "https://www.youtube.com/playlist?list=PLUI8CgH_HiQI", thumb: "thumbs/ev-e-20261101.jpg", addedAt: "2026-11-06" },
     { date: "2026/10/25", title: "青葉区ソフトバレー大会", video: "https://www.youtube.com/playlist?list=PLOsDPlGo9_Mo", thumb: "thumbs/ev-e-20261025.jpg", addedAt: "2026-10-28" },
@@ -968,7 +971,7 @@
   // 全部の節を「押すと開く」にそろえる(2026-11-30 けん)。閉じていても、中身の数と
   // 新しい物があること(NEW!)が見出しで分かるようにする。
   function hasNew(items) {
-    return items.some((i) => tkIsNew(i.addedAt) || tkIsNew(i.fineAddedAt));
+    return items.some((i) => tkIsNew(i.addedAt) || tkFineNew(i));
   }
   // headExtra: 見出しの行に置くボタン(「Drop!練習」の YouTube 再生リストなど)。押してもリンクが開くだけで、枠は開き閉じしない
   function fold(id, thumbSrc, title, countText, items, inner, headExtra = "") {
@@ -1213,7 +1216,7 @@
 
   // --- 最新ニュース(2026-12-23 けん) ---
   // NEW! の付く項目を、上のデータから自動で集めて新しい順に並べる。**ここに手で書き足さない**(データの行に addedAt を付ければ出る。7日で消える)。
-  // ファインプレー集(大会の行の fineVideo)は、押すと YouTube の動画が開く。ほかは、押すとその行の折りたたみを開いて、そこまで動く。飛び先の印: 公式試合は行の id(t-YYYYMMDD)、ほかは newsAnchor の id。
+  // ファインプレー集(大会の行の fine)は、押すと YouTube の動画が開く。ほかは、押すとその行の折りたたみを開いて、そこまで動く。飛び先の印: 公式試合は行の id(t-YYYYMMDD)、ほかは newsAnchor の id。
   function newsAnchor(kind, list, item) { return ` id="news-${kind}-${list.indexOf(item)}"`; }
   const newsMedia = (i) => [i.video && "動画", i.photo && "写真"].filter(Boolean).join("・");
 
@@ -1223,7 +1226,8 @@
     const g = gamesNow();
     // 同じ日なら、ファインプレー集がいちばん上
     g.results.forEach((x) => {
-      if (x.ev && x.ev.fineVideo) add(x.ev.fineAddedAt, taikaiShortName(tkTitleOf(x)) + " ファインプレー集", "", "", "https://www.youtube.com/watch?v=" + x.ev.fineVideo);
+      ((x.ev && x.ev.fine) || []).forEach(([title, id, addedAt]) =>
+        add(addedAt, title || taikaiShortName(tkTitleOf(x)) + " ファインプレー集", "", "", "https://www.youtube.com/watch?v=" + id));
     });
     [...g.results, ...g.upcoming].forEach((x) => {
       const name = taikaiShortName(tkTitleOf(x));
@@ -1231,7 +1235,7 @@
         x.kind === "予定" ? "大会の予定: " + name : name + "の" + (newsMedia(x.ev || {}) || "記録"), x.id, taikaiGameState(x));
     });
     // 大会の行のファインプレー集と同じ動画のお知らせは、二重に出さない
-    evergreen.forEach((i, n) => events.some((e) => e.fineVideo && e.fineVideo === i.latestVideo) || add(i.addedAt, i.title.replace(/^Drop!?/, "") + (!i.video || i.video.includes("list=") ? "に新しい" + (newsMedia(i) || "記録") : ""), "news-ever-" + n)); // 動画1本だけの行は題だけ
+    evergreen.forEach((i, n) => events.some((e) => (e.fine || []).some((f) => f[1] === i.latestVideo)) || add(i.addedAt, i.title.replace(/^Drop!?/, "") + (!i.video || i.video.includes("list=") ? "に新しい" + (newsMedia(i) || "記録") : ""), "news-ever-" + n)); // 動画1本だけの行は題だけ
     practiceDays.forEach((d, n) => {
       const what = d.videos.length ? "動画" : d.review ? "講評" : d.analysis ? "分析動画" : "";
       if (what) add(d.addedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + what, "news-practice-" + n);
@@ -1249,12 +1253,11 @@
     // 4件までは全部。5件からは3件だけ見せて、残りは「もっと見る」
     const show = items.length <= 4 ? items.length : 3;
     return `<section class="news" aria-label="最新ニュース">
-        <h2 class="group-title">最新ニュース</h2>
+        <h2 class="group-title">最新ニュース<span class="new-badge">NEW!</span></h2>
         <div class="news-list">${items.map((i, n) => `
           <${i.url ? `a href="${i.url}" target="_blank" rel="noopener" title="YouTube が開きます"` : `button type="button" data-target="${i.target}" data-state="${i.state}"`} class="news-row"${n >= show ? " hidden" : ""}>
             <span class="news-date">${newsDate(i.addedAt)}</span>
             <span class="news-text">${escH(i.text)}</span>
-            <span class="new-badge">NEW!</span>
             ${i.url ? `<span class="practice-hint">YouTubeへ</span>` : ""}
             <span class="caret">${i.url ? iconVideo : iconCaret}</span>
           </${i.url ? "a" : "button"}>`).join("")}
