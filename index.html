@@ -851,6 +851,10 @@
 
   // latestVideo: 再生リストの一番新しい動画のID(見出しのサムネに使う。ブラウザからYouTubeの一覧は取れないので手で書く。
   //   再生リストに動画を足したら、先頭の動画のIDに書き換える。無ければ thumb の絵)
+  // 最新ニュースだけに出すお知らせ(動画1本)。{ title, id: YouTube の動画ID, addedAt }
+  const notices = [
+    { title: "Drop2026 予告編", id: "MAklULkwuS8", addedAt: "2026-12-25" }
+  ];
   const evergreen = [
     { title: "Drop公式試合ファインプレー集", video: "https://www.youtube.com/playlist?list=PLG93nQ7O-WOo", thumb: "thumbs/ev-01.jpg", latestVideo: "QlDwaarb-rM", addedAt: "2026-12-24" },
     { title: "Drop!合宿", video: "https://www.youtube.com/playlist?list=PLJ7pCa6M_-j8", photo: "https://photos.app.goo.gl/mkm8Eg88DwBsZaMs7", thumb: "thumbs/ev-02.jpg" },
@@ -1223,7 +1227,8 @@
     const out = [];
     const add = (addedAt, text, target, state = "", url = "") => { if (tkIsNew(addedAt)) out.push({ addedAt, text, target, state, url }); };
     const g = gamesNow();
-    // 同じ日なら、ファインプレー集がいちばん上
+    notices.forEach((n) => add(n.addedAt, n.title, "", "", "https://www.youtube.com/watch?v=" + n.id));
+    // 同じ日なら、お知らせがいちばん上、次がファインプレー集
     g.results.forEach((x) => {
       ((x.ev && x.ev.fine) || []).forEach(([title, id, addedAt]) =>
         add(addedAt, title || taikaiShortName(tkTitleOf(x)) + " ファインプレー集", "", "", "https://www.youtube.com/watch?v=" + id));
