@@ -849,12 +849,12 @@
       ] }
   ];
 
-  // latestVideo: 再生リストの一番新しい動画のID(見出しのサムネに使う。ブラウザからYouTubeの一覧は取れないので手で書く。
-  //   再生リストに動画を足したら、先頭の動画のIDに書き換える。無ければ thumb の絵)
   // 最新ニュースだけに出すお知らせ(動画1本)。{ title, id: YouTube の動画ID, addedAt }
   const notices = [
     { title: "Drop2026 予告編", id: "MAklULkwuS8", addedAt: "2026-12-25" }
   ];
+  // latestVideo: 再生リストの一番新しい動画のID(見出しのサムネに使う。ブラウザからYouTubeの一覧は取れないので手で書く。
+  //   再生リストに動画を足したら、先頭の動画のIDに書き換える。無ければ thumb の絵)
   const evergreen = [
     { title: "Drop公式試合ファインプレー集", video: "https://www.youtube.com/playlist?list=PLG93nQ7O-WOo", thumb: "thumbs/ev-01.jpg", latestVideo: "QlDwaarb-rM", addedAt: "2026-12-24" },
     { title: "Drop!合宿", video: "https://www.youtube.com/playlist?list=PLJ7pCa6M_-j8", photo: "https://photos.app.goo.gl/mkm8Eg88DwBsZaMs7", thumb: "thumbs/ev-02.jpg" },
