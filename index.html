@@ -1232,8 +1232,13 @@
     const out = [];
     const add = (addedAt, text, target, state = "", url = "") => { if (tkIsNew(addedAt)) out.push({ addedAt, text, target, state, url }); };
     const g = gamesNow();
+    // 同じ日なら、練習がいちばん上(2026-12-27 けん)
+    practiceDays.forEach((d, n) => {
+      const what = d.videos.length ? "動画" : d.review ? "講評" : d.analysis ? "分析動画" : "";
+      if (what) add(d.addedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + what, "news-practice-" + n);
+    });
     notices.forEach((n) => add(n.addedAt, n.title, "", "", "https://www.youtube.com/watch?v=" + n.id));
-    // 同じ日なら、お知らせがいちばん上、次がファインプレー集
+    // 同じ日なら、練習 → お知らせ → ファインプレー集 の順
     g.results.forEach((x) => {
       ((x.ev && x.ev.fine) || []).forEach(([title, id, addedAt]) =>
         add(addedAt, title || taikaiShortName(tkTitleOf(x)) + " ファインプレー集", "", "", "https://www.youtube.com/watch?v=" + id));
@@ -1245,10 +1250,6 @@
     });
     // 大会の行のファインプレー集と同じ動画のお知らせは、二重に出さない
     evergreen.forEach((i, n) => events.some((e) => (e.fine || []).some((f) => f[1] === i.latestVideo)) || add(i.addedAt, i.title.replace(/^Drop!?/, "") + (!i.video || i.video.includes("list=") ? "に新しい" + (newsMedia(i) || "記録") : ""), "news-ever-" + n)); // 動画1本だけの行は題だけ
-    practiceDays.forEach((d, n) => {
-      const what = d.videos.length ? "動画" : d.review ? "講評" : d.analysis ? "分析動画" : "";
-      if (what) add(d.addedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + what, "news-practice-" + n);
-    });
     // 受賞者の決まっていない予約枠(選考中)は、ニュースにしない
     [...mvpMonthly, ...mvpAnnual].forEach((m, n) => { if (m.name) add(m.addedAt, m.month + " " + m.title + " " + m.name, "news-mvp-" + n); });
     rulebooks.forEach((r, n) => add(r.addedAt, r.title, "news-rule-" + n));
