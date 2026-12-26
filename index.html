@@ -1260,8 +1260,8 @@
   function newsBlock() {
     const items = newsItems();
     if (!items.length) return "";
-    // 4件までは全部。5件からは3件だけ見せて、残りは「もっと見る」
-    const show = items.length <= 4 ? items.length : 3;
+    // 6件までは全部。7件からは5件だけ見せて、残りは「もっと見る」
+    const show = items.length <= 6 ? items.length : 5;
     return `<section class="news" aria-label="最新ニュース">
         <h2 class="group-title">最新ニュース<span class="new-badge">NEW!</span></h2>
         <div class="news-list">${items.map((i, n) => `
