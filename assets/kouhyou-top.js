@@ -19,7 +19,7 @@
   function draw(day) {
     var vids = day.videos || [];
     var btns = vids.map(function (v) {
-      return '<a class="kt-btn" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">' + play + '<span>' + esc(vids.length === 1 ? "動画" : v.name) + '</span></a>';
+      return '<a class="kt-btn" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">' + play + '<span>' + esc(vids.length === 1 ? (date >= "2026/12/26" ? "ノーカット版動画" : "動画") : v.name) + '</span></a>';
     });
     if (day.analysis) btns.push('<a class="kt-btn kt-ana" href="../' + esc(day.analysis) + '" target="_blank" rel="noopener">' + play + '<span>けんP分析動画</span></a>');
     if (!btns.length) return;
