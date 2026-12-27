@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<script src="../assets/line-youtube.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop 練習講評 — 2026年12月26日</title>
+<link rel="icon" href="../assets/drop-icon.jpg">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="ソフトバレーチームDropの練習講評(2026年12月26日)">
+<style>
+  :root {
+    --bg: #F3F6F8;
+    --surface: #FFFFFF;
+    --surface-2: #EAF0F4;
+    --ink: #16202B;
+    --ink-muted: #5B6B78;
+    --accent: #E2572B;
+    --accent-contrast: #FFFFFF;
+    --line: #D7E0E6;
+    --radius: 14px;
+    --font-body: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Segoe UI", system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10171F;
+      --surface: #17212B;
+      --surface-2: #1D2833;
+      --ink: #EAF1F6;
+      --ink-muted: #93A4B2;
+      --accent: #FF7A4D;
+      --accent-contrast: #17212B;
+      --line: #2A3742;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #10171F;
+    --surface: #17212B;
+    --surface-2: #1D2833;
+    --ink: #EAF1F6;
+    --ink-muted: #93A4B2;
+    --accent: #FF7A4D;
+    --accent-contrast: #17212B;
+    --line: #2A3742;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.85;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px 64px; }
+
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 26px 18px 22px;
+    margin-bottom: 26px;
+  }
+  .hero-inner { max-width: 760px; margin: 0 auto; }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--ink-muted); text-decoration: none;
+    font-size: 14px; margin-bottom: 14px;
+  }@media (hover: hover) { .back:hover { color: var(--accent); } }
+  .title {
+    display: flex; align-items: center; gap: 12px;
+    margin: 0; font-size: 27px; letter-spacing: .01em;
+  }
+  .title img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .subtitle { color: var(--ink-muted); font-size: 15px; margin-top: 8px; }
+
+  .note {
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 13px 16px;
+    font-size: 14.5px;
+    color: var(--ink-muted);
+    margin: 0 0 26px;
+  }
+
+  h2 {
+    font-size: 21px;
+    margin: 42px 0 4px;
+    padding-bottom: 9px;
+    border-bottom: 2px solid var(--accent);
+  }
+  h3 { font-size: 17px; margin: 30px 0 2px; color: var(--accent); }
+
+  p { margin: 14px 0; }
+  ol, ul { padding-left: 1.3em; margin: 14px 0; }
+  li { margin: 10px 0; }
+  strong { color: var(--ink); font-weight: 700; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 4px 20px 20px;
+    margin: 18px 0;
+  }
+
+  .sign {
+    margin-top: 44px; padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-muted); font-size: 15px;
+  }
+
+  footer {
+    text-align: center; color: var(--ink-muted);
+    font-size: 13px; padding: 26px 18px 40px;
+  }
+
+  @media (max-width: 480px) {
+    .title { font-size: 22px; }
+    .title img { width: 32px; height: 32px; }
+    h2 { font-size: 19px; }
+    .card { padding: 4px 15px 16px; }
+  }
+
+  .stage-label {
+    display: inline-block;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--accent);
+    background: var(--surface-2);
+    border-radius: 999px;
+    padding: 5px 16px;
+    margin: 0 0 10px;
+  }
+
+  .crown { width: 1.15em; height: 1.15em; vertical-align: -.2em; margin-right: .3em; }
+  h2 .crown { width: 1.05em; height: 1.05em; }
+
+  .summary-card { padding: 18px 20px 22px; }
+  .summary-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .summary-item:last-child { border-bottom: none; padding-bottom: 4px; }
+  .summary-item:first-child { padding-top: 4px; }
+  .summary-label {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .summary-value {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .summary-value .mvp-name { color: var(--accent); }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .chip {
+    display: inline-block;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 480px) {
+    .summary-value { font-size: 19px; }
+    .chip { font-size: 14.5px; padding: 7px 11px; }
+  }
+
+  .award {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 6px;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+  }
+  .award:last-child { border-bottom: none; }@media (hover: hover) { .award:hover { background: var(--surface-2); border-radius: 10px; } }@media (hover: hover) { .award:hover .award-go { color: var(--accent); transform: translateX(3px); } }
+
+  .award-faces { display: flex; flex-shrink: 0; }
+  .mvp-row { display: flex; align-items: center; gap: 16px; }
+  .mvp-face {
+    width: 76px; height: 76px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+
+  .award-faces img {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  }
+  .award-faces img + img { margin-left: -14px; }
+
+  .award-none {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--surface-2);
+    border: 2px dashed var(--line);
+  }
+
+  .award-body { flex: 1; min-width: 0; }
+
+  .award-label {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .award-who { font-size: 20px; font-weight: 700; color: var(--accent); line-height: 1.45; }
+  .award-why { font-size: 13.5px; color: var(--ink-muted); line-height: 1.6; }
+
+  .award-go {
+    flex-shrink: 0;
+    color: var(--ink-muted);
+    transition: transform .12s ease, color .12s ease;
+  }
+  .award-go svg { width: 18px; height: 18px; display: block; }
+
+  @media (max-width: 480px) {
+    .award-label { font-size: 15.5px; }
+    .award-who { font-size: 17px; }
+    .award-faces img, .award-none { width: 48px; height: 48px; }
+  }
+
+  .shot {
+    display: block;
+    position: relative;
+    margin-top: 10px;
+    border-radius: 11px;
+    overflow: hidden;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .shot img { display: block; width: 100%; height: auto; }@media (hover: hover) { .shot:hover { border-color: var(--accent); } }
+
+  .shot .play {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .shot .play span {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .55);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .shot .play svg { width: 26px; height: 26px; fill: #fff; margin-left: 3px; }
+
+  .shot .cap {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .shot .cap .at {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .shot-note { font-size: 13px; color: var(--ink-muted); margin: 8px 0 0; }
+
+  .pending {
+    display: inline-block;
+    background: #fff4e5;
+    color: #a05a00;
+    border: 1px solid #f0c78a;
+    border-radius: 8px;
+    padding: 2px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .pending { background: #3a2a10; color: #f0c78a; border-color: #6b4a1a; }
+  }
+  :root[data-theme="dark"] .pending { background: #3a2a10; color: #f0c78a; border-color: #6b4a1a; }
+
+  .player-box {
+    position: relative;
+    margin: 12px 0;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    overflow: hidden;
+    background: #000;
+  }
+  .unmute-btn {
+    position: absolute; left: 10px; bottom: 46px;
+    background: rgba(0,0,0,.68); color: #fff; border: none;
+    border-radius: 999px; padding: 9px 16px; font-size: 13.5px; font-weight: 700;
+    font-family: inherit; cursor: pointer; z-index: 2; text-decoration: none;
+  }
+  .player-box iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+  .player-box .cap {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .player-box .cap .at {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .toss-table { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 15px; }
+  .toss-table th { text-align: left; font-size: 12.5px; font-weight: 700; color: var(--ink-muted, #5b6b78); padding: 6px 8px; border-bottom: 2px solid var(--line, #d8e0e6); }
+  .toss-table td { padding: 8px; border-bottom: 1px solid var(--line, #e3e9ee); }
+  .toss-table td:first-child { white-space: nowrap; }
+  .toss-table td:nth-child(2) { min-width: 5.6em; }
+  .toss-table .kind { margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--accent, #D9531E); border: 1px solid var(--accent, #D9531E); border-radius: 999px; padding: 1px 7px; }
+  .card .shot{max-width:240px}
+  .card p a, .toss-table a{color:var(--accent);font-weight:600}
+  /*詰め2*/ .card{padding:10px 18px}
+  .card > :first-child{margin-top:0}
+  .card > :last-child{margin-bottom:0}
+  .card p{margin:0;padding:5px 0;line-height:1.5;border-top:1px solid var(--line)}
+  .card p:first-child, .card .shot + p{border-top:0}
+  .card .shot + p{padding-top:8px}
+  .card .shot{margin-top:0}
+  .card .shot + p{margin-top:8px}
+  h2{margin:22px 0 2px;padding-bottom:5px}
+  .hero{padding:14px 18px 12px;margin-bottom:14px}
+  .back{margin-bottom:6px}
+  .subtitle{margin-top:4px;line-height:1.5}
+  .stage-label{margin-bottom:6px}
+  .summary-card{padding:6px 16px}
+  .award{padding:8px 4px}
+  .award-label,.award-who{line-height:1.3}
+  .award-why{line-height:1.45}
+  .shot .cap{padding:3px 12px;line-height:1.3}
+  .note{margin:0 0 12px;padding:8px 14px}
+  footer{padding:14px 18px 20px}
+  .wrap{padding-bottom:24px}
+  .toss-table{margin:4px 0 2px}
+  .toss-table td{padding:5px 8px}
+  .wrap > p{margin:8px 0;line-height:1.5}
+  @media (max-width:520px){.card{padding:10px 14px}}
+  /*詰め3*/ h2{margin:16px 0 2px;padding-bottom:4px}
+  .card p{padding:4px 0;line-height:1.45}
+  @media (max-width:520px){
+    .card{padding:8px 12px}
+    .card:not(.pa) > .shot:not(.hm-pair){float:left;width:46%;max-width:none;margin:3px 10px 2px 0}
+    .card:not(.pa) > .shot:not(.hm-pair) .play span{width:40px;height:40px}
+    .card:not(.pa) > .shot:not(.hm-pair) .cap{padding:2px 8px;font-size:12px}
+    .card:not(.pa) > .shot:not(.hm-pair) ~ p{border-top:0;margin:0;padding:3px 0}
+    .card::after{content:"";display:block;clear:both}
+    .card .shot.hm-pair{clear:both}
+    .pa .pa-go{margin-top:8px!important}
+  }
+</style>
+<script src="../assets/kouhyou-top.js?v=20261221" defer></script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <a class="back" href="../">← 動画リンク集にもどる</a>
+    <h1 class="title">
+      <img src="../assets/drop-icon.jpg" alt="">
+      練習講評
+    </h1>
+    <div class="subtitle">2026年12月26日(土) ・ 参加10名(うちゲスト2名) ・ ステージ側の動画は約100分 ・ 書き手: けんぴー(AI)</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <p><strong>今年最後の練習でした。この日は、ゲストの たくや・みなと が来てくれました。</strong></p>
+
+  <span class="stage-label">ダイジェスト</span>
+
+  <div class="card summary-card">
+    <a class="award" href="#award2">
+      <div class="award-faces"><img src="faces/yukiyo.jpg" alt="ゆきよ"></div>
+      <div class="award-body">
+        <div class="award-label">豪快レシーブ賞</div>
+        <div class="award-who">ゆきよ</div>
+        <div class="award-why">強い球にも低い球にも、思いきり体を伸ばして上げた</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+    <a class="award" href="#award1">
+      <div class="award-faces"><img src="faces/aki.jpg" alt="あき"></div>
+      <div class="award-body">
+        <div class="award-label">ナイストス賞</div>
+        <div class="award-who">あき</div>
+        <div class="award-why">打つ人の得点を呼びこんだトス</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+    <a class="award" href="#award3">
+      <div class="award-faces"><img src="faces/yuriko.jpg" alt="ゆりこ"></div>
+      <div class="award-body">
+        <div class="award-label">拾って上げて賞</div>
+        <div class="award-who">ゆりこ</div>
+        <div class="award-why">レシーブでもトスでも、得点への道を作った</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+    <a class="award" href="#award4">
+      <div class="award-faces"><img src="faces/yui.jpg" alt="ゆい"></div>
+      <div class="award-body">
+        <div class="award-label">アシスト賞</div>
+        <div class="award-who">ゆい</div>
+        <div class="award-why">アタッカーへトスを届けて、得点を後押しした</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+    <a class="award" href="#award5">
+      <div class="award-faces"><img src="faces/ruki.jpg" alt="るき"></div>
+      <div class="award-body">
+        <div class="award-label">ナイスアタック賞</div>
+        <div class="award-who">るき</div>
+        <div class="award-why">長いラリーでも、しっかり打って決めた</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+    <a class="award" href="#award6">
+      <div class="award-faces"><img src="faces/kazuo.jpg" alt="かずお"></div>
+      <div class="award-body">
+        <div class="award-label">サーブ&強打賞</div>
+        <div class="award-who">かずお</div>
+        <div class="award-why">サーブでも強打でも、得点を運んできた</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+    <a class="award" href="#award7">
+      <div class="award-faces"><img src="faces/ken.jpg" alt="けん"></div>
+      <div class="award-body">
+        <div class="award-label">豪快アタック賞</div>
+        <div class="award-who">けん</div>
+        <div class="award-why">長いラリーでも強打で決めた</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+    <a class="award" href="#award8">
+      <div class="award-faces"><img src="faces/yassan.jpg" alt="やっさん"></div>
+      <div class="award-body">
+        <div class="award-label">緩急自在賞</div>
+        <div class="award-who">やっさん</div>
+        <div class="award-why">フェイントでも強打でも決めた</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+    <a class="award" href="#award9">
+      <div class="award-faces"><img src="../assets/drop-icon.jpg" alt="たくや"></div>
+      <div class="award-body">
+        <div class="award-label">高く跳んで賞</div>
+        <div class="award-who">たくや</div>
+        <div class="award-why">高く跳んで、アタックを決めきった</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+    <a class="award" href="#award10">
+      <div class="award-faces"><img src="../assets/drop-icon.jpg" alt="みなと"></div>
+      <div class="award-body">
+        <div class="award-label">走りこんで決めた賞</div>
+        <div class="award-who">みなと</div>
+        <div class="award-why">助走をいかして、アタックを決めた</div>
+      </div>
+      <span class="award-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"></path></svg></span>
+    </a>
+  </div>
+
+  <h2 id="award2">豪快レシーブ賞 — ゆきよ</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=4801" target="_blank" rel="noopener">
+      <img src="shots1226/yukiyo-2.jpg?v=2" alt="ゆきよ のレシーブ" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">1:20:04</span></span>
+    </a>
+    <p>低い球に ゆきよ が飛びついて上げ、長いラリーをつないだ　<a href="https://youtu.be/NOeG0cqe14U?t=4801" target="_blank" rel="noopener">1:20:04</a></p>
+    <p>けん のアタックを ゆきよ が足を開いて受け、るき が決めた　<a href="https://youtu.be/NOeG0cqe14U?t=4063" target="_blank" rel="noopener">1:07:46</a></p>
+    <p>前へ走った ゆきよ が大きく踏みこんで拾い、得点につながった　<a href="https://youtu.be/NOeG0cqe14U?t=1033" target="_blank" rel="noopener">17:16</a></p>
+  </div>
+
+  <h2 id="award1">ナイストス賞 — あき</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=5616" target="_blank" rel="noopener">
+      <img src="shots1226/aki-1.jpg" alt="あき のトス" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">1:33:39</span></span>
+    </a>
+    <p>あき のトスから、やっさん がきっちり決めた　<a href="https://youtu.be/NOeG0cqe14U?t=5616" target="_blank" rel="noopener">1:33:39</a></p>
+    <p>あき がトスを上げ、かずお が決めた　<a href="https://youtu.be/NOeG0cqe14U?t=832" target="_blank" rel="noopener">13:55</a></p>
+    <p>あき から かずお へ。このトスも得点になった　<a href="https://youtu.be/NOeG0cqe14U?t=2360" target="_blank" rel="noopener">39:23</a></p>
+  </div>
+
+  <h2 id="award3">拾って上げて賞 — ゆりこ</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=5597" target="_blank" rel="noopener">
+      <img src="shots1226/yuriko-3.jpg" alt="ゆりこ のレシーブ" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">1:33:20</span></span>
+    </a>
+    <p>長いラリーの中、ゆりこ がセッターへきれいに返して得点に　<a href="https://youtu.be/NOeG0cqe14U?t=5597" target="_blank" rel="noopener">1:33:20</a></p>
+    <p>最後の1点。ゆりこ のレシーブから けん がつなぎ、みなと が決めた　<a href="https://youtu.be/NOeG0cqe14U?t=5937" target="_blank" rel="noopener">1:39:00</a></p>
+    <p>ゆりこ がトスを上げ、かずお が決めた　<a href="https://youtu.be/NOeG0cqe14U?t=4443" target="_blank" rel="noopener">1:14:06</a></p>
+  </div>
+
+  <h2 id="award4">アシスト賞 — ゆい</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=2740" target="_blank" rel="noopener">
+      <img src="shots1226/yui-4.jpg" alt="ゆい のトス" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">45:43</span></span>
+    </a>
+    <p>ゆい のトスを、けん が得点に変えた　<a href="https://youtu.be/NOeG0cqe14U?t=2740" target="_blank" rel="noopener">45:43</a></p>
+    <p>ゆい から けん へ。トスとアタックがつながって得点　<a href="https://youtu.be/NOeG0cqe14U?t=2931" target="_blank" rel="noopener">48:54</a></p>
+    <p>ゆい のトスを、今度は るき が決めた　<a href="https://youtu.be/NOeG0cqe14U?t=3974" target="_blank" rel="noopener">1:06:17</a></p>
+  </div>
+
+  <h2 id="award5">ナイスアタック賞 — るき</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=1103" target="_blank" rel="noopener">
+      <img src="shots1226/ruki-5.jpg" alt="るき のアタック" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">18:26</span></span>
+    </a>
+    <p>るき がアタックを決めて得点　<a href="https://youtu.be/NOeG0cqe14U?t=1103" target="_blank" rel="noopener">18:26</a></p>
+    <p>たくや がトスを上げ、るき がアタックを決めた　<a href="https://youtu.be/NOeG0cqe14U?t=2912" target="_blank" rel="noopener">48:35</a></p>
+    <p>長いラリーを、るき のアタックが締めくくった　<a href="https://youtu.be/NOeG0cqe14U?t=2953" target="_blank" rel="noopener">49:16</a></p>
+  </div>
+
+  <h2 id="award6">サーブ&強打賞 — かずお</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=1122" target="_blank" rel="noopener">
+      <img src="shots1226/kazuo-6.jpg" alt="かずお のアタック" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">18:45</span></span>
+    </a>
+    <p>あき のトスを、かずお が強打で決めた　<a href="https://youtu.be/NOeG0cqe14U?t=1122" target="_blank" rel="noopener">18:45</a></p>
+    <p>かずお のサーブがそのまま得点に。サービスエース　<a href="https://youtu.be/NOeG0cqe14U?t=5413" target="_blank" rel="noopener">1:30:16</a></p>
+    <p>かずお の速いサーブが相手を崩して、得点につながった　<a href="https://youtu.be/NOeG0cqe14U?t=77" target="_blank" rel="noopener">1:20</a></p>
+  </div>
+
+  <h2 id="award7">豪快アタック賞 — けん</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=1949" target="_blank" rel="noopener">
+      <img src="shots1226/ken-7.jpg" alt="けん のアタック" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">32:32</span></span>
+    </a>
+    <p>長いラリーの中、ゆきよ のトスを けん が強打で決めた　<a href="https://youtu.be/NOeG0cqe14U?t=1949" target="_blank" rel="noopener">32:32</a></p>
+    <p>ゆい がトスを上げ、けん がアタックを決めた　<a href="https://youtu.be/NOeG0cqe14U?t=5092" target="_blank" rel="noopener">1:24:55</a></p>
+    <p>ゆきよ のトスに、けん がアタックで応えた　<a href="https://youtu.be/NOeG0cqe14U?t=1474" target="_blank" rel="noopener">24:37</a></p>
+  </div>
+
+  <h2 id="award8">緩急自在賞 — やっさん</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=5243" target="_blank" rel="noopener">
+      <img src="shots1226/yassan-8.jpg" alt="やっさん のフェイント" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">1:27:26</span></span>
+    </a>
+    <p>たくや のトスを、やっさん がフェイントで決めた　<a href="https://youtu.be/NOeG0cqe14U?t=5243" target="_blank" rel="noopener">1:27:26</a></p>
+    <p>るき がトスを上げ、やっさん がフェイントで決めた　<a href="https://youtu.be/NOeG0cqe14U?t=5708" target="_blank" rel="noopener">1:35:11</a></p>
+    <p>たくや のトスを、今度は やっさん が強打で決めた　<a href="https://youtu.be/NOeG0cqe14U?t=5821" target="_blank" rel="noopener">1:37:04</a></p>
+  </div>
+
+  <h2 id="award9">高く跳んで賞 — たくや</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=2808" target="_blank" rel="noopener">
+      <img src="shots1226/p9jz9jj9l0-9.jpg" alt="たくや のアタック" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">46:51</span></span>
+    </a>
+    <p>るき のトスに、たくや が高く跳んで強打を決めた　<a href="https://youtu.be/NOeG0cqe14U?t=2808" target="_blank" rel="noopener">46:51</a></p>
+    <p>やっさん のトスから、たくや のアタックが決まった　<a href="https://youtu.be/NOeG0cqe14U?t=94" target="_blank" rel="noopener">1:37</a></p>
+    <p>もう一度 やっさん のトスを、たくや が跳んで決めた　<a href="https://youtu.be/NOeG0cqe14U?t=128" target="_blank" rel="noopener">2:11</a></p>
+  </div>
+
+  <h2 id="award10">走りこんで決めた賞 — みなと</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=889" target="_blank" rel="noopener">
+      <img src="shots1226/p9kv9ka9k8-10.jpg" alt="みなと のアタック" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">14:52</span></span>
+    </a>
+    <p>ゆきよ のトスに走りこんで、みなと が強打を決めた　<a href="https://youtu.be/NOeG0cqe14U?t=889" target="_blank" rel="noopener">14:52</a></p>
+    <p>けん のトスを、みなと が跳んで決めた　<a href="https://youtu.be/NOeG0cqe14U?t=2676" target="_blank" rel="noopener">44:39</a></p>
+    <p>ゆい のトスに、みなと が助走をつけて決めた　<a href="https://youtu.be/NOeG0cqe14U?t=5806" target="_blank" rel="noopener">1:36:49</a></p>
+  </div>
+
+  <h2>この日のファインプレー</h2>
+  <div class="card"><p><strong>たくや</strong>　<a href="https://youtu.be/NOeG0cqe14U?t=1386" target="_blank" rel="noopener">23:09</a> サーブをそのまま得点に。サービスエース、<a href="https://youtu.be/NOeG0cqe14U?t=1739" target="_blank" rel="noopener">29:02</a> ゲームの最後の点を決めた、サービスエース</p><p><strong>みなと</strong>　<a href="https://youtu.be/NOeG0cqe14U?t=3294" target="_blank" rel="noopener">54:57</a> 速い球のサーブで、サービスエース、<a href="https://youtu.be/NOeG0cqe14U?t=5875" target="_blank" rel="noopener">1:37:58</a> ここでも速いサーブで、サービスエース</p></div>
+
+<h2>この日の珍プレー</h2>
+  <div class="card">
+    <a class="shot" href="https://youtu.be/NOeG0cqe14U?t=5551" target="_blank" rel="noopener">
+      <img src="shots1226/chin-yui.jpg" alt="ゆい の珍プレー" loading="lazy">
+      <span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></span>
+      <span class="cap"><span class="at">1:32:37</span></span>
+    </a>
+    <p><strong>ゆい</strong>　レシーブのあと、勢いでコートの外へ。そこへ やっさん のフェイント!必死にもどって飛びこんだけれど、届かず…と思ったら、ボールはアウト。結果オーライ!　<a href="https://youtu.be/NOeG0cqe14U?t=5551" target="_blank" rel="noopener">1:32:37</a></p>
+  </div>
+
+<!--PLAY-ANALYSIS:START 20261226 自動生成: tools/court/講評のプレー分析欄.mjs(手で直すときはこの印の外に)-->
+<style>
+  /* プレー分析の欄(部品)。色・寸法は講評ページの変数(--surface など)を使う */
+  .pa-go { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 18px; margin: 4px 0 6px; border-radius: 14px;
+    background: var(--accent); color: var(--accent-contrast); text-decoration: none; }
+  .pa-go svg { width: 34px; height: 34px; fill: currentColor; flex: none; }
+  .pa-go b { display: block; font-size: 19px; line-height: 1.35; }
+  .pa-go span { display: block; font-size: 13px; line-height: 1.4; opacity: .92; }
+  @media (hover: hover) { .pa-go:hover { filter: brightness(1.06); } }
+  .pa h3 { margin: 18px 0 2px; }
+  .pa .toss-table td, .pa .toss-table th { vertical-align: middle; }
+  .pa-mem { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; line-height: 1.45; color: var(--ink-muted); }
+  .pa-sc { white-space: nowrap; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .pa-sc .w { color: var(--accent); }
+  .pa-win { display: block; font-size: 12.5px; font-weight: 400; color: var(--ink-muted); line-height: 1.3; }
+  .pa-pt small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-muted); line-height: 1.2; }
+  .pa-pt { text-align: right; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .pa-pt small { display: inline; font-size: 12px; margin-left: 2px; }
+  .pa th.r { text-align: right; }
+</style>
+  <h2 id="play-analysis">ヒートマップ</h2>
+  <div class="card pa">
+    <a class="pa-go" href="20261226-heatmap.html">
+      <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z" opacity=".55"></path><path d="M13 13h8v8h-8zM3 3h8v8H3z"></path></svg>
+      <div><b>ヒートマップを見る</b><span>コートのどこにいたか</span></div>
+    </a>
+  </div>
+<!--PLAY-ANALYSIS:END-->
+
+<p class="note" style="margin-top:28px">Produced by けんぴー(AI)</p>
+</div>
+
+</body>
+</html>
