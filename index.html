@@ -1235,9 +1235,9 @@
     // 同じ日なら、練習がいちばん上(2026-12-27 けん)
     practiceDays.forEach((d, n) => {
       const what = d.videos.length ? "動画" : d.review ? "講評" : d.analysis ? "分析動画" : "";
-      // 講評は、できた日(reviewAddedAt)に別の行で出す。押すと講評のページが開く(2026-12-27 けん)
-      if (d.review && d.reviewAddedAt) add(d.reviewAddedAt, newsDate(d.date) + " " + (d.label || "練習") + "の講評", "", "", d.review);
-      if (what) add(d.addedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + what, "news-practice-" + n);
+      // 講評ができたら、動画の行と1行にまとめる。日付は講評のできた日(reviewAddedAt)。押すと講評のページ(上に動画のボタンもある)が開く(2026-12-27 けん)
+      if (d.review && d.reviewAddedAt) add(d.reviewAddedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + (d.videos.length ? "動画と講評" : "講評"), "", "", d.review);
+      else if (what) add(d.addedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + what, "news-practice-" + n);
     });
     notices.forEach((n) => add(n.addedAt, n.title, "", "", "https://www.youtube.com/watch?v=" + n.id));
     // 同じ日なら、練習 → お知らせ → ファインプレー集 の順
