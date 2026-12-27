@@ -772,7 +772,7 @@
   const practicePlaylist = "https://www.youtube.com/playlist?list=PLUTpvcTnAowdnav0_-O7P8cx_rl_SJqYq";
 
   const practiceDays = [
-    { date: "2026/12/26", label: "練習", review: "kouhyou/20261226.html", addedAt: "2026-12-26",
+    { date: "2026/12/26", label: "練習", review: "kouhyou/20261226.html", reviewAddedAt: "2026-12-27", addedAt: "2026-12-26",
       videos: [
         { name: "ステージ側", id: "NOeG0cqe14U" }
       ] },
@@ -1235,6 +1235,8 @@
     // 同じ日なら、練習がいちばん上(2026-12-27 けん)
     practiceDays.forEach((d, n) => {
       const what = d.videos.length ? "動画" : d.review ? "講評" : d.analysis ? "分析動画" : "";
+      // 講評は、できた日(reviewAddedAt)に別の行で出す。押すと講評のページが開く(2026-12-27 けん)
+      if (d.review && d.reviewAddedAt) add(d.reviewAddedAt, newsDate(d.date) + " " + (d.label || "練習") + "の講評", "", "", d.review);
       if (what) add(d.addedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + what, "news-practice-" + n);
     });
     notices.forEach((n) => add(n.addedAt, n.title, "", "", "https://www.youtube.com/watch?v=" + n.id));
@@ -1257,6 +1259,8 @@
   }
   const newsDate = (s) => { const p = s.split(/[-/]/); return Number(p[1]) + "/" + Number(p[2]); };
 
+  const isYt = (u) => /youtu/.test(u);
+
   function newsBlock() {
     const items = newsItems();
     if (!items.length) return "";
@@ -1265,11 +1269,11 @@
     return `<section class="news" aria-label="最新ニュース">
         <h2 class="group-title">最新ニュース<span class="new-badge">NEW!</span></h2>
         <div class="news-list">${items.map((i, n) => `
-          <${i.url ? `a href="${i.url}" target="_blank" rel="noopener" title="YouTube が開きます"` : `button type="button" data-target="${i.target}" data-state="${i.state}"`} class="news-row"${n >= show ? " hidden" : ""}>
+          <${i.url ? `a href="${i.url}" target="_blank" rel="noopener" title="${isYt(i.url) ? "YouTube が開きます" : "講評が開きます"}"` : `button type="button" data-target="${i.target}" data-state="${i.state}"`} class="news-row"${n >= show ? " hidden" : ""}>
             <span class="news-date">${newsDate(i.addedAt)}</span>
             <span class="news-text">${escH(i.text)}</span>
-            ${i.url ? `<span class="practice-hint">YouTubeへ</span>` : ""}
-            <span class="caret">${i.url ? iconVideo : iconCaret}</span>
+            ${i.url ? `<span class="practice-hint">${isYt(i.url) ? "YouTubeへ" : "講評を読む"}</span>` : ""}
+            <span class="caret">${i.url && isYt(i.url) ? iconVideo : iconCaret}</span>
           </${i.url ? "a" : "button"}>`).join("")}
           ${items.length > show ? `<button type="button" class="news-more" data-show="${show}" aria-expanded="false">もっと見る(あと${items.length - show}件)</button>` : ""}
         </div>
