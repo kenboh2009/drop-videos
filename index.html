@@ -853,8 +853,9 @@
       ] }
   ];
 
-  // 最新ニュースだけに出すお知らせ(動画1本)。{ title, id: YouTube の動画ID, addedAt }
+  // 最新ニュースだけに出すお知らせ(動画1本)。{ title, id: YouTube の動画ID, addedAt, from }。from を書くと、その時刻より前はページに出ない
   const notices = [
+    { title: "Drop2026 予告編③", id: "Rrk4rf7J8Qo", addedAt: "2027-01-01", from: "2027-01-01T00:00:00+09:00" },
     { title: "Drop2026 予告編②", id: "69WyYoumj9c", addedAt: "2026-12-26" },
     { title: "Drop2026 予告編①", id: "MAklULkwuS8", addedAt: "2026-12-25" }
   ];
@@ -1239,7 +1240,7 @@
       if (d.review && d.reviewAddedAt) add(d.reviewAddedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + (d.videos.length ? "動画と講評" : "講評"), "", "", d.review);
       else if (what) add(d.addedAt, newsDate(d.date) + " " + (d.label || "練習") + "の" + what, "news-practice-" + n);
     });
-    notices.forEach((n) => add(n.addedAt, n.title, "", "", "https://www.youtube.com/watch?v=" + n.id));
+    notices.filter((n) => !n.from || Date.now() >= Date.parse(n.from)).forEach((n) => add(n.addedAt, n.title, "", "", "https://www.youtube.com/watch?v=" + n.id));
     // 同じ日なら、練習 → お知らせ → ファインプレー集 の順
     g.results.forEach((x) => {
       ((x.ev && x.ev.fine) || []).forEach(([title, id, addedAt]) =>
