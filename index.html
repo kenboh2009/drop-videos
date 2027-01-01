@@ -557,8 +557,12 @@
     color: var(--ink);
     background: var(--surface-2);
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: 16px;
     padding: 8px 12px;
+    line-height: 1.5;
+    resize: none;
+    field-sizing: content;
+    max-height: 9em;
   }
   .tk-input::placeholder { color: var(--ink-muted); opacity: 1; font-size: 14px; }
   .tk-input:focus { outline: none; border-color: var(--accent); }
@@ -755,8 +759,8 @@
     <div class="tk-bubble">
       <p class="tk-call">けんぴーに聞いてみる・頼んでみる</p>
       <form class="tk-form" id="tkForm" autocomplete="off">
-        <input class="tk-input" id="tkText" type="text" enterkeyhint="send"
-               placeholder="例: 最近のおれのイケてるアタックをスローで見たい" aria-label="けんぴーへのメッセージ">
+        <textarea class="tk-input" id="tkText" rows="2"
+               placeholder="例: 最近のおれのイケてるアタックをスローで見たい" aria-label="けんぴーへのメッセージ"></textarea>
         <button class="tk-send" id="tkSend" type="submit">送る</button>
       </form>
       <div class="tk-att" id="tkAtt" hidden>
@@ -1490,6 +1494,7 @@
   // 暗号は 質問した人のブラウザの鍵 で開く(PBKDF2→AES-GCM)。at が今日を含めて7日以内のものだけ試し、開けたものだけ出る。
   // 作るのは tools/けんぴーの答えを作る.mjs(同時に Obsidian の「けんぴーへの質問と答え.md」へ平文を書き足す)。テストの要素は載せない。
   const kenpiAnswers = [
+    {"at":"2027-01-01","secret":{"salt":"wdkweZlGzuoL/mIm0JnfzQ==","iv":"2i88TuE78JwhWnA7","ct":"6gfzSZq9GPvHRTJS+YMc7uqskz80duEEFZZOTkTuzXBdH/mzJrFLIAXdPanX5eXfhk6yQygnsYIVvk2vD6DcHrbU2GCkrKDqetS1GWCs6//cmcUJdfjEQdAm1TbG3p2aPmYyLVToyyymrvBJL6Mk0ea2hg4MbxWO9nkpVVBytykp4h97qk/jnqB61FUPy3lIv6zmLygF5qTNcMeejk0zjJaE9iQdxNw4Rqth/x0BoSNRuU27ln3uOn1qX+6/zralIx1Z2cnN70f5BDxJT3GThSeAz+cPW9IC/gor4wUPMO21yuJeMkOt/ke8brBDsSVcgjpmJAxEvsCXAcVeQkByeNwFkGgaXJgrXkd2e35An4Jy/Rit5OxAHoQGKPysi2Ec20F/hZXS44229a2a94XkKj+3VkRTLx0FX0cYhKYLFcuu3iX0AFGGyoq18VciZunLVgc5aKEYhIphLhWQb4yTu8I6VgsCj8lHHvx5kokPD+vvIrRWhs1SK1hMvslsFVt5l1hZL9Tram403ljPNqW4dwsayXFJn97CNaSl3w1S+cLUhubm8mQ5lcwzOz1JeWVDZ2rIRUkBEONNJVf6deKoOv6k/fUOxjhGjKhiJgoF41Ee10TgB4yz/FLCKuaT5oKVSrD6F1v01vk7l1Q95TQho7VeMmQTt73lNdQdoPGPOi20VKdnnTW3Gv/yKpYlJLpZzwimJmQh4+RUilXg17onrgmHZCuGKevGVJ9CaWhgTxygtQ=="}},
     {"at":"2027-01-01","secret":{"salt":"Z+SUM/7y4bZIiryAfK6/zw==","iv":"37SwF4CwPKTyyI8h","ct":"fQ+0ErgvDyW+jh+8Js0dOcQbw023ZhjXgxNc1MGvEdIqzOFr4li2a802N5nntb5xH/28vpOsak6NT5QWioxBj9OqEC7hS9rvkuv8iQfdbyW1VH2Oapsx2RTNWmFFAP/HLObZeUbU9CC9NgKlV5JNBLFum5w3I20rXhts2UU3Bsoj/8U1owcMIrB46N4SyXdXh0Gig9TJp+a0ZQkgapEHAgv75VwTErzF+8DdNP2raTvX7hpZMzrDGPPViFO+Y69hv0kOh63g4Bg4SZnJFmGbnCppAJfDUWQk+qg6ZlcrI20nHkEbdHPx0Y/TC18kiFK5TmuzBYHHunh4vm8nk7NTwsXM+ZIfVP7FOJsShWNbhqd7wlOB9brw640+tmRsq7zn9iq6X6GgO7QDyAuEvexB38hl4sbMYTQibo9nmpTfpsMRbxEejRei7NHfTO04O/JigjSeWKGTm96BuNgri3UugrX/jrjGQTorC4n1XN7eWdVqDCWwjx3A2duW8tzVNhjhq4xED8JYsDcMqfOcdelRsgOvwEYGxfAiQDPhb7E0LyO29FwV3mBUoOHn6FJou4yWuhjV67afNAnI0KuLw0NAxuiGg0fzqzRoXxnOC0snG2yoI94eeTPOMkAu1KQcttu+j9qQhuFxkAMsk4HqQnCcpemG22pzCJ0ssDiVtitkhEA08vjBMiimWcGM0o1PaxgJ0zHUu4zw41NagjjppYEyUd6OjBPeeRBRugK2++v0/qLzivawTlNpp5czy8obBdkkMZzhYN86X2EVmT9v1GeADPqUYFQlJy6iTlLu8dGgFmNewXWhFPm0D0gIdeNCoJvfUJdqF8e7o+PH4GbvjKYRXJCDMG6vGTFV830QupF3l9hnDCiu3gQNft1dr/iK0zTQJiG70EFI8UTCK16idIfuL3mCMTUtyS4UgBHeBoWqb/bknrXRy6zx/5sqM1J+OtB3Fo+sK1Hbcyoh"}},
     {"at":"2027-01-01","secret":{"salt":"KZDXzD3u92182KDdx24s4Q==","iv":"8QDfUKsvan6TpMzo","ct":"ie6ReVbvfjYt02gWy1sjFKak5HzeR5O7yEw+iL3yEkvTiPEbdRnlPaiGTEKSlcQxp3cPKWJ/gktMDKDI+RVov7HTg0KPxY1qQqJoD8J70EVHHyXFZKS7HGra5KD+cdbgW1cc5UM9HsqerVBfDGXdpvVCRm2iLzA5T66MKvKjbnsnRzT4K5XHilOs9z8L530SYD7fNpjjIozJ9m1FXefEiFmjtIvoHAbgxEInjoaHTjq8GluBEXCte/IbWFfaOymZ2uqzxrZEnhMP2DXECQA9ngx7VR9CMuQ/Way7RlrfMXuHD8a6piZDsOycnN5TMP7I5+7UZHhs4lvZn7HQVI2Ku4TZedm1lFD1Qn7sm3i7c89N50Bf+D7NhhqrAnRbYsUCWAufarhsCF2njTAy03hTNs+MAeO3vczrvp21Gap0Qqx+t9EIl+3mbEbsXSMdk8LsRfjmR9s6YOVAcTf21Md3t3F0Rsp2tgsmjmPjZm1Wuc3PznUs0b2KAamkBDO+c+xOYWN8yAmNR2BJ3cxD0LilijTm+xzmZNSwNI9NUaGZu9mz09/ge7L+cAL8NhSFxmQF3nFvquZ7wx2l06qA2HBnM3+I5uhBmDdp5jVNx3yP+7699+BhKJGfdXATHNnjQbHu0MNOQ9EhDRb8O40v8Mv6uYfrYrCJtB6Kf4Na2CdmGJbxdijtBI2JJ32ZOMlLMwaX9M2302N9gfjPQcMg5gUI58F8o/79Nb+wF4NJcc3JCuaXQcjg5IqvS0BZMQktXof9rdGgRD7w/A9Bmqst8mxZo0GxFqtSgC7a2Ro4W2BIsPR7007IdE6DxxgK3Me5bxMcWHLpoBfv6WFVO5kq89sU87Gu8qF5YG1ZFdGwwSUdK/Bm3MozUmn4VdmkA6UPMN5dh82iX9gFLT/VzWVy/T7goDQ/lcf94fMRIfDrS8RliwWERsG++5bgkyNjv6j/FjmsV4FCmtvOIQTk1vFqcexZv7tQq6YlCLZEgYFCR9KLdLIzRWazKVXpuHgW/kAolwXVGWEfeK2kD9wC4y4ab2LYV2Kn/bE98sOyl26XU4ZboXhvTLrXbKMlqD4KkjxYlTRFddHgLrGFhS79OGHM+jnW+VD3vYhfP6767kbX4f+onFrR9Y1hAxJXs79iFp8CWpj6ZdcV+n6NyIA5m9TQkvmPIWBil1XmvcZHvRtcvrL0p5Y5jNJVu+c+ZJgrg9Za5aW9Q7CrP3XQj3FIsRm3bnbgvbqdWVVJpl+UU7jDeAuSiKm66M3Vq97zP+lJFqq3fD90APjwV5gT55saPaPV1zSdUxYufpBmYdV4uiqjIQolHMESgKI44qF1eGoVQiQKLBbl9pnJwaE8fjo2MN0tbPc5ccsqk34srFEm/dVkVsgmiTUqQaFI+Ij41FZbB+A00jDCOahfTkYsJxXO5N/HEG4cWuXh84n6AijVX51B1odixaxY9w=="}},
   ];
