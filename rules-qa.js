@@ -512,7 +512,7 @@
     ctx = c;
     if (!document.getElementById('tkRulesCss')) { var st = el('style'); st.id = 'tkRulesCss'; st.textContent = CSS; document.head.appendChild(st); }
     panel = el('div', 'tk-rules'); panel.id = 'tkRules'; panel.hidden = true;
-    panel.appendChild(el('p', 'tk-rules-lead', '📘 ソフトバレーのルール、その場で答えるよ。よくある質問から選ぶか、下の入力欄に自由に書いてね。'));
+    panel.appendChild(el('p', 'tk-rules-lead', '📘 ソフトバレーのルール、その場で答えるよ。よくある質問から選ぶか、上の入力欄に自由に書いてね。'));
     var btns = el('div', 'tk-rules-btns');
     var ex = el('button', 'tk-rbtn', '例: ' + EXAMPLE); ex.type = 'button';
     ex.addEventListener('click', function () { var e = E.filter(function (x) { return x.id === 'block-count'; })[0]; ask(EXAMPLE, e); });
