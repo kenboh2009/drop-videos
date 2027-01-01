@@ -575,6 +575,35 @@
     cursor: pointer;
   }
   .tk-send:disabled { opacity: .5; cursor: default; }
+  /* ===== ファイルをつける ===== */
+  .tk-att { margin: 8px 0 0; }
+  .tk-att[hidden] { display: none; }
+  .tk-attrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .tk-attbtn {
+    font: inherit; font-size: 14px; font-weight: 700; color: var(--accent);
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 12px; cursor: pointer;
+  }
+  .tk-attbtn:hover { border-color: var(--accent); }
+  .tk-attbtn:disabled { opacity: .5; cursor: default; }
+  .tk-atthint { font-size: 12px; color: var(--ink-muted); }
+  .tk-files { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .tk-files:empty { display: none; }
+  .tk-file { background: var(--surface-2); border-radius: 10px; padding: 6px 10px; font-size: 13px; }
+  .tk-frow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .tk-fname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tk-fsize { flex: 0 0 auto; font-size: 12px; color: var(--ink-muted); }
+  .tk-fdel { flex: 0 0 auto; font: inherit; font-size: 16px; line-height: 1; color: var(--ink-muted); background: none; border: 0; padding: 4px 6px; cursor: pointer; }
+  .tk-fdel:disabled { visibility: hidden; }
+  .tk-bar { height: 6px; margin-top: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .tk-bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .tk-file.ok .tk-bar > i { background: #2e8b57; }
+  .tk-file.ng .tk-bar > i { background: #c0392b; }
+  .tk-fstat { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-muted); }
+  .tk-attmsg { margin: 6px 0 0; font-size: 13px; font-weight: 600; line-height: 1.5; }
+  .tk-attmsg:empty { display: none; }
+  .tk-attmsg.err { color: #b3261e; }
+  .tk-attmsg button { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 0; padding: 0 2px; text-decoration: underline; cursor: pointer; }
   .tk-chips {
     display: flex;
     flex-wrap: wrap;
@@ -730,6 +759,15 @@
                placeholder="例: 最近のおれのイケてるアタックをスローで見たい" aria-label="けんぴーへのメッセージ">
         <button class="tk-send" id="tkSend" type="submit">送る</button>
       </form>
+      <div class="tk-att" id="tkAtt" hidden>
+        <input type="file" id="tkFile" multiple hidden>
+        <div class="tk-attrow">
+          <button type="button" class="tk-attbtn" id="tkAttBtn">📎 ファイルをつける</button>
+          <span class="tk-atthint">1つ1GBまで・1日10回まで</span>
+        </div>
+        <ul class="tk-files" id="tkFiles"></ul>
+        <p class="tk-attmsg" id="tkAttMsg" role="status" aria-live="polite"></p>
+      </div>
       <p class="tk-priv">🔒 けんぴーの答えは、<b>聞いた本人だけ</b>に見えます。ほかの人には、質問も答えも見えません。</p>
       <p class="tk-as" id="tkAs" hidden><span id="tkAsName"></span>さんとして送ります(<button type="button" id="tkAsNo">ちがう</button>)</p>
     </div>
@@ -739,6 +777,7 @@
     <button type="button" class="tk-chip">次の目標を設定したい</button>
     <button type="button" class="tk-chip">月間MVPを予想したい</button>
     <button type="button" class="tk-chip">次の試合を知りたい</button>
+    <button type="button" class="tk-chip" data-rules="1">ソフトバレーのルールを知りたい</button>
   </div>
   <div class="tk-log" id="tkLog" aria-live="polite"></div>
   <!-- 答え(読むところ)と入力(書くところ)を分ける: 入力(書くところ)が上、答えは色つきの箱で下(けん 12/1) -->
@@ -1407,12 +1446,22 @@
   // 内容を更新したらこの日付も書き換える
 </script>
 
+<script src="rules-qa.js?v=20270101"></script>
 <script>
   // ===== けんぴーに聞いてみる(下書き) =====
   // 受け取り先(Google フォーム)を作ったらここを埋める。空のあいだは送らない。
   const KENPI_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfuYHikCNkUOE28dYwLziKU_HR48SzhCIaGuvhrcXY9ran78g/formResponse";      // 例: "https://docs.google.com/forms/d/e/XXXX/formResponse"
   const KENPI_ENTRY_NAME = "entry.1100826835";    // 例: "entry.1234567890"
   const KENPI_ENTRY_TEXT = "entry.1524749485";    // 例: "entry.0987654321"
+
+  // 添付ファイルの受付(Google Apps Script ウェブアプリ)の URL。空のあいだは「ファイルをつける」を出さない。
+  // 手順書(添付の受付_20270101\手順書.md)で公開したら、ここへ貼る。
+  const KENPI_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbzXuGGim-DNA11QGH-nai3ALE10oFnbcGQYtMTGlWApT7cGRkY-t2sfkQ0p7Hk6WbiI/exec";
+  // 送り方。"auto"=まず直送(案A)・通らなければ中継(案B)へ自動で切替 / "relay"=最初から中継(案B) / "direct"=直送だけ。
+  // 本物で直送が通らないときは "relay" にするだけでよい(受付の再公開は要らない)。
+  const KENPI_UPLOAD_MODE = "auto";
+  const KENPI_UP_MAX_FILE = 1024 * 1024 * 1024;   // 1ファイル 1GB(受付の側でも数える)
+  const KENPI_UP_MAX_FILES = 10;                   // 1回に10ファイルまで
 
   // このブラウザだけの鍵(ランダム128ビット・base64url)。送る本文の頭に付け、答えの暗号を開くのにも使う。
   const KENPI_KEY_NAME = "drop-kenpi-key";
@@ -1589,7 +1638,8 @@
     const chipHeads = Array.from(chips.querySelectorAll(".tk-chip")).map(c => c.textContent.trim() + ": ");
 
     let name = "";            // 覚えている名前
-    let pendingText = null;   // 名前を聞いている間、まだ送っていない質問
+    let pendingText = null;   // 名前を聞いている間、まだ送っていない質問(ファイル名つき)
+    let pendingShort = "";    // その質問の本文だけ(答えの言葉選びに使う)
     try { name = (localStorage.getItem(NAME_KEY) || "").trim(); } catch (e) {}
     function showAs() {
       asName.textContent = name;
@@ -1605,6 +1655,7 @@
     chips.addEventListener("click", (ev) => {
       const chip = ev.target.closest(".tk-chip");
       if (!chip) return;
+      if (chip.dataset.rules) { if (window.DropRulesQA) DropRulesQA.toggle(); return; }  // ルールQA
       let rest = input.value;
       for (const h of chipHeads) { if (rest.startsWith(h)) { rest = rest.slice(h.length); break; } }
       input.value = chip.textContent.trim() + ": " + rest;
@@ -1625,18 +1676,233 @@
       log.appendChild(d);
     }
 
+    // ===== ファイルをつける =====
+    // 送り方: (1)受付が「保存先フォルダ固定の窓口URL」を作って返す → (2)このページが Google へ直接、分割して送る(案A)。
+    //         直送が通らない環境なら、受付へ分割して送り、受付が Drive へ中継する(案B)。
+    // けんの鍵・トークンはここへは来ない(来るのは窓口URLだけ)。
+    const up = (function () {
+      const wrap = document.getElementById("tkAtt");
+      const fileIn = document.getElementById("tkFile");
+      const addBtn = document.getElementById("tkAttBtn");
+      const list = document.getElementById("tkFiles");
+      const msg = document.getElementById("tkAttMsg");
+      if (!wrap || !KENPI_UPLOAD_URL) return { hasWork: () => false, say() {}, show() {}, run: async () => "", sentText() {}, keepNote() {} };
+      wrap.hidden = false;
+
+      const CID_KEY = "drop-kenpi-cid";
+      const cid = (function () {
+        try { const k = localStorage.getItem(CID_KEY); if (k && /^[A-Za-z0-9_-]{22}$/.test(k)) return k; } catch (e) {}
+        const u = crypto.getRandomValues(new Uint8Array(16));
+        const k = btoa(String.fromCharCode.apply(null, u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        try { localStorage.setItem(CID_KEY, k); } catch (e) {}
+        return k;
+      })();
+
+      let items = [];        // 選んだファイル { file, li, bar, stat, del, token, sent, done, bad, needStatus }
+      let began = false;     // 受付へ申告済み(= 1回と数えられた)
+      let mode = KENPI_UPLOAD_MODE === "relay" ? "relay" : "direct";   // いまの送り方
+      let chunk = 8 * 1024 * 1024, relayChunk = 2 * 1024 * 1024;
+      let busy = false;
+      let keptNote = "";     // 届いたのに本文の送信に失敗したとき、ファイル名の控えを覚えておく
+
+      class Stop extends Error {}   // 続きから送り直せる止まり方(ネットワークなど)
+      class Fatal extends Error {}  // 最初からやり直しが要る止まり方(回数超え・期限切れなど)
+
+      const fmt = (n) => n >= 1073741824 ? (n / 1073741824).toFixed(1) + "GB" : n >= 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB";
+      function say(t, err) { msg.textContent = t || ""; msg.className = "tk-attmsg" + (err ? " err" : ""); }
+      function lock(on) { addBtn.disabled = on || began; items.forEach((it) => { it.del.disabled = on || began; }); }
+
+      function render(it) {
+        const li = document.createElement("li"); li.className = "tk-file";
+        const row = document.createElement("div"); row.className = "tk-frow";
+        const nm = document.createElement("span"); nm.className = "tk-fname"; nm.textContent = it.file.name;
+        const sz = document.createElement("span"); sz.className = "tk-fsize"; sz.textContent = fmt(it.file.size);
+        const del = document.createElement("button"); del.type = "button"; del.className = "tk-fdel"; del.textContent = "✕"; del.setAttribute("aria-label", it.file.name + " をはずす");
+        row.append(nm, sz, del);
+        const bar = document.createElement("div"); bar.className = "tk-bar"; const fill = document.createElement("i"); bar.appendChild(fill);
+        const stat = document.createElement("span"); stat.className = "tk-fstat";
+        li.append(row, bar, stat);
+        it.li = li; it.bar = fill; it.stat = stat; it.del = del;
+        del.addEventListener("click", () => { items = items.filter((x) => x !== it); li.remove(); if (!items.length) say(""); });
+        list.appendChild(li);
+      }
+      function paint(it, extra) {
+        const p = it.file.size ? Math.min(100, Math.floor((it.sent / it.file.size) * 100)) : 0;
+        it.bar.style.width = p + "%";
+        it.stat.textContent = extra || (it.done ? "✅ 送れました" : it.bad ? "❌ 届きませんでした" : it.sent ? p + "%" : "");
+        it.li.className = "tk-file" + (it.done ? " ok" : it.bad ? " ng" : "");
+      }
+      function overall() {
+        const tot = items.reduce((a, b) => a + b.file.size, 0), got = items.reduce((a, b) => a + b.sent, 0);
+        return tot ? Math.floor((got / tot) * 100) : 0;
+      }
+
+      addBtn.addEventListener("click", () => fileIn.click());
+      fileIn.addEventListener("change", () => {
+        const picked = Array.from(fileIn.files || []); fileIn.value = "";
+        const bad = [];
+        for (const f of picked) {
+          if (items.length >= KENPI_UP_MAX_FILES) { bad.push("1回に" + KENPI_UP_MAX_FILES + "つまでです"); break; }
+          if (f.size < 1) { bad.push(f.name + "(空です)"); continue; }
+          if (f.size > KENPI_UP_MAX_FILE) { bad.push(f.name + "(1GBをこえています)"); continue; }
+          const it = { file: f, sent: 0, done: false, bad: false, needStatus: false, token: null };
+          items.push(it); render(it); paint(it);
+        }
+        say(bad.length ? "つけられなかった: " + bad.join("、") : "", bad.length > 0);
+      });
+
+      // ---- 受付とのやりとり(文字だけ。simple request = 事前確認なし) ----
+      async function api(obj) {
+        let r;
+        try { r = await fetch(KENPI_UPLOAD_URL, { method: "POST", body: JSON.stringify(obj) }); }
+        catch (e) { throw new Stop("network"); }
+        let j; try { j = await r.json(); } catch (e) { throw new Stop("badreply"); }
+        return j;
+      }
+      function failOf(j) {
+        const m = (j && j.msg) || "うまくいきませんでした。";
+        return (j && /^(unknown|expired|client_limit|daily_full|no_space|too_big|too_many_files|bad_size)$/.test(j.code)) ? new Fatal(m) : new Stop(m);
+      }
+
+      function xhrPut(url, blob, a, b, total, it, base) {
+        return new Promise((resolve) => {
+          const x = new XMLHttpRequest();
+          x.open("PUT", url);
+          x.setRequestHeader("Content-Range", "bytes " + a + "-" + (b - 1) + "/" + total);
+          x.upload.onprogress = (e) => { it.sent = base + Math.min(e.loaded, b - a); paint(it); say("送っています… " + overall() + "%"); };
+          x.onload = () => resolve({ status: x.status, range: x.getResponseHeader("Range") });
+          x.onerror = x.ontimeout = x.onabort = () => resolve({ status: 0 });
+          x.send(blob);
+        });
+      }
+      function b64(blob) {
+        return new Promise((ok, ng) => {
+          const r = new FileReader();
+          r.onload = () => ok(String(r.result).slice(String(r.result).indexOf(",") + 1));
+          r.onerror = () => ng(new Stop("read"));
+          r.readAsDataURL(blob);
+        });
+      }
+
+      async function sendOne(it) {
+        const size = it.file.size;
+        if (it.needStatus) {   // 切れたあと: どこまで届いたかを受付に聞いて、そこから続ける
+          const s = await api({ action: "status", token: it.token });
+          if (!s.ok) throw failOf(s);
+          it.sent = s.complete ? size : s.received; it.needStatus = false; paint(it);
+        }
+        let firstTry = it.sent === 0;
+        while (it.sent < size) {
+          const a = it.sent;
+          if (mode === "direct") {
+            const b = Math.min(a + chunk, size);
+            const r = await xhrPut(it.url, it.file.slice(a, b), a, b, size, it, a);
+            if (r.status === 308) {
+              const m = r.range && /bytes=0-(\d+)/.exec(r.range);
+              it.sent = m ? Number(m[1]) + 1 : b;
+            } else if (r.status === 200 || r.status === 201) {
+              it.sent = size;
+            } else if (r.status === 0 && firstTry && KENPI_UPLOAD_MODE !== "direct") {
+              mode = "relay"; firstTry = false; continue;   // 直送が通らない環境 → 案B へ切り替え
+            } else {
+              it.needStatus = true;
+              throw new Stop(r.status === 404 ? "expired" : "put" + r.status);
+            }
+          } else {
+            const b = Math.min(a + relayChunk, size);
+            let data;
+            data = await b64(it.file.slice(a, b));
+            let j;
+            try { j = await api({ action: "chunk", token: it.token, offset: a, data }); }
+            catch (e) { it.needStatus = true; throw e; }
+            if (!j.ok) { it.needStatus = true; throw failOf(j); }
+            it.sent = j.complete ? size : j.received;
+          }
+          firstTry = false;
+          paint(it); say("送っています… " + overall() + "%");
+        }
+        const d = await api({ action: "done", token: it.token });
+        if (!d.ok) {
+          if (d.code === "size_mismatch") { it.bad = true; it.sent = 0; paint(it); return; }
+          it.needStatus = true; throw failOf(d);
+        }
+        it.name = d.storedName; it.done = true; paint(it);
+      }
+
+      // 全部送れたら「本文に足す文字」を返す。途中で止まったら null(続きは「続きを送る」)。
+      async function run() {
+        if (busy) return null;
+        if (!items.length) { const n = keptNote; return n; }
+        busy = true; lock(true); say("送っています… " + overall() + "%");
+        try {
+          if (!began) {
+            const j = await api({ action: "begin", cid, origin: location.origin, files: items.map((it) => ({ name: it.file.name, size: it.file.size })) });
+            if (!j.ok) throw failOf(j);
+            chunk = j.chunk || chunk; relayChunk = j.relayChunk || relayChunk;
+            j.files.forEach((f, i) => { items[i].token = f.token; items[i].url = f.uploadUrl; items[i].stored = f.storedName; });
+            began = true;
+          }
+          for (const it of items) { if (!it.done && !it.bad) await sendOne(it); }
+        } catch (e) {
+          busy = false;
+          if (e instanceof Fatal) {
+            items.forEach((it) => it.li.remove()); items = []; began = false; lock(false);
+            say(e.message, true);
+            btnLabel(false); return null;
+          }
+          lock(true); addBtn.disabled = true;
+          const m = e instanceof Stop ? e.message : "";
+          say("途中で止まりました" + (m === "network" || m === "badreply" || /^put/.test(m) ? "(ネットワークを確かめてね)" : m && m !== "expired" ? "(" + m + ")" : "") + "。もう一度「続きを送る」を押すと、届いたところから続けます。 ", true);
+          const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "あきらめる";
+          cancel.addEventListener("click", () => { items.forEach((it) => it.li.remove()); items = []; began = false; lock(false); say(""); btnLabel(false); });
+          msg.appendChild(cancel);
+          btnLabel(true); return null;
+        }
+        busy = false;
+        const ok = items.filter((it) => it.done), ng = items.filter((it) => it.bad);
+        const note = ok.length ? "\n📎 添付" + ok.length + "件: " + ok.map((it) => it.name).join(" / ") + (ng.length ? "(届かなかった" + ng.length + "件)" : "") : (ng.length ? "\n📎 添付は届きませんでした" : "");
+        say(ok.length ? "✅ ファイルを送り終えました(" + ok.length + "件)" + (ng.length ? "。" + ng.length + "件は届きませんでした" : "") : "ファイルは届きませんでした", !ok.length);
+        keptNote = note;
+        return note;
+      }
+      function btnLabel(retry) { const b = document.getElementById("tkSend"); if (b) b.textContent = retry ? "続きを送る" : "送る"; }
+
+      return {
+        hasWork: () => items.length > 0 || !!keptNote,
+        say,
+        // 本文の送信まで終わった: 次の送信のために空にする(届いた印は残す)
+        sentText() { keptNote = ""; items.forEach((it) => it.li.remove()); items = []; began = false; lock(false); btnLabel(false); },
+        keepNote(n) { keptNote = n || ""; if (keptNote) { items.forEach((it) => it.li.remove()); items = []; began = false; lock(false); } },
+        show(on) { wrap.hidden = !on; },
+        run: async () => { const n = await run(); if (n !== null) { items.forEach((it) => { it.del.disabled = true; }); btnLabel(false); } return n; }
+      };
+    })();
+
     async function sendNow(nm, text) {
       const sendText = "【鍵:" + kenpiKey + "】\n" + text;
       return sendToKenpi(nm, sendText);
     }
 
+    if (window.DropRulesQA) DropRulesQA.mount({ chips, log, input, send: async (t) => { const r = await sendNow(name, t); if (r === "sent") kenpiMarkPending(); return r; } });  // ルールQA
+
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const text = input.value.trim();
-      if (!text) { input.focus(); return; }
+      if (!text) {
+        if (up.hasWork()) up.say("どんなファイルか、一言書いてから送ってね", true);
+        input.focus(); return;
+      }
       btn.disabled = true;
+      const hadFiles = up.hasWork();   // ルールQA: 添付つきはルール回答を飛ばす
+      let full = text;   // 送る本文(ファイルがあれば届いた名前を足す)。画面に出すのは text のまま
+      if (pendingText === null && up.hasWork()) {
+        const note = await up.run();
+        if (note === null) { btn.disabled = false; return; }   // まだ途中。入力はそのまま・「続きを送る」で続き
+        full = text + note;
+      }
       say("me", text);
       input.value = "";
+      if (pendingText === null && !hadFiles && window.DropRulesQA && DropRulesQA.handle(text)) { btn.disabled = false; return; }  // ルールQA
       try {
         if (pendingText !== null) {
           // いま入れたのは名前。短くても書き間違い扱いにしない。
@@ -1647,20 +1913,24 @@
           name = nm; pendingText = null;
           try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
           showAs();
-          say("kp", nm + "さんだね、ありがとう！ " + kenpiReply("", q),
+          up.sentText(); up.show(true);
+          say("kp", nm + "さんだね、ありがとう！ " + kenpiReply("", pendingShort),
               r === "draft" ? "(下書きなので送られません)" : "");
         } else if (!name && kenpiIsPersonal(text)) {
-          pendingText = text;
+          pendingText = full; pendingShort = text;
+          up.sentText(); up.show(false);
           say("kp", "調べるので名前を教えてね(ニックネームでOK)");
         } else {
-          const r = await sendNow(name, text);
+          const r = await sendNow(name, full);
           if (r === "sent") kenpiMarkPending();
+          up.sentText();
           say("kp", kenpiReply(name, text),
               r === "draft" ? "(下書きなので送られません)" : "");
         }
       } catch (e) {
         say("kp", "うまく送れなかった… もう一度おねがい");
         input.value = text;
+        up.keepNote(full.slice(text.length));   // 届いたファイルの名前は覚えておく(二重に送らない)
       } finally {
         btn.disabled = false;
       }
